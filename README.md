@@ -7,13 +7,15 @@ The focus is game feel first: fast decisions, visible progress, compact battles,
 ## Current Prototype
 
 - Angular 21 standalone app with Signals and `computed` state.
-- 50 original playable prototype creatures in local mock data.
-- 100 additional original creature concepts plus animated SVG sprites under `public/assets/creatures/generated-100/`; the first 50 are wired into the playable prototype roster.
-- Evolution Tree, Squad, Arena, Collection, and Handbook views.
+- 71 original playable creatures, with branching paths and additional roster concepts.
+- Creature Studio with eight original 48×48 pixel forms, alternate palettes, markings and accessories.
+- Searchable Squad reserves, slot-by-slot comparisons against the current arena forecast, formation order and presets.
+- Signal Sequence and Counter Lab offer 12 optional puzzles that unlock Studio parts.
+- Evolution, Squad, Battle, Explore and Archive contain the core game views.
 - Local-only game state: no backend, no login, no external runtime APIs.
-- Auto-battle loop with XP, level-ups, coins, DNA shards, item drops, and battle logs.
+- Tactical turn-based battles with manual, assisted and automatic control, plus XP, coins, DNA shards and item drops.
 - Brand-safe SVG logo, mark, and favicon.
-- Isolated Three.js effects layer for battle/menu feedback.
+- PixiJS battle stage and a canvas feedback layer.
 
 ## Gameplay Loop
 
@@ -53,7 +55,7 @@ PowerShell note: use `npm.cmd`/`npx.cmd` if local execution policy blocks `npm.p
 - TypeScript
 - SCSS/CSS custom properties
 - Angular Signals and standalone components
-- Three.js for a view-only effect layer
+- PixiJS for the view-only battle stage
 - Local mock data only
 
 ## Important Docs
@@ -61,7 +63,7 @@ PowerShell note: use `npm.cmd`/`npx.cmd` if local execution policy blocks `npm.p
 - [Game Design](docs/game-design.md)
 - [Balance And Progression](docs/balance-and-progression.md)
 - [Gameplay Checklist](docs/gameplay-implementation-checklist.md)
-- [Next Roadmap](docs/next-implementation-roadmap.md)
+- [Current Masterplan](docs/creature-studio-roadmap.md)
 - [Modern Angular Skill](docs/angular-modern-skill.md)
 - [Technical Decisions](docs/technical-decisions.md)
 - [Asset Guidelines](docs/asset-guidelines.md)
@@ -82,4 +84,4 @@ All app data, names, and sprites should remain original and brand-safe.
 
 ## Status
 
-This is an early playable prototype. The next polish goals are tighter one-view UI fidelity to the reference posters, richer battle presentation, and expanding the remaining generated roster into playable progression branches.
+Version 0.24 adds cosmetic design, optional training puzzles and tactical squad comparisons. The next waves expand support across the creature catalogue and bring the squad comparison to more encounters.

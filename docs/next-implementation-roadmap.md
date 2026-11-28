@@ -1,6 +1,7 @@
 # Next Implementation Roadmap
 
-This roadmap is the active plan for the next development passes after the first playable prototype.
+This roadmap records the early prototype milestones. The [current masterplan](creature-studio-roadmap.md)
+covers the Studio release and subsequent development.
 
 The goal is to deepen the gameplay loop without losing the current strengths:
 

@@ -46,3 +46,16 @@ public/assets/
 - Stage colors must match across cards, labels, connection lines, and legends.
 - Connection lines should not cover labels or important creature silhouettes.
 - Check at mobile, tablet, and desktop widths.
+
+## Creature Studio
+
+Studio forms use original 48×48 indexed pixel art. The manifest in `src/app/data/creature-studio.data.ts`
+defines a stable monster ID, two six-color palettes, ordered base shapes and the marking and accessory
+anchors. Each color slot has the same function in both palettes. Use integer coordinates and check
+every module at both anchor points. Keep a distinctive outline, a readable face and a shared motif
+across each evolution family.
+
+The app composites the base, marking and accessory onto one transparent PNG and reuses it across
+the creature portraits and battle stage. The existing SVG serves as a fallback. For each new form,
+verify the grid and modules with the artwork tests, then review the silhouette at the micro, card
+and battle sizes at 1× and 2× device pixel ratios.
