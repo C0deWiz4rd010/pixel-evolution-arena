@@ -8,7 +8,7 @@ The focus is game feel first: fast decisions, visible progress, compact battles,
 
 - Angular 21 standalone app with Signals and `computed` state.
 - 71 original playable creatures, with branching paths and additional roster concepts.
-- Creature Studio with eight original 48×48 pixel forms, alternate palettes, markings and accessories.
+- Creature Studio covers all 71 playable forms in nine pixel-art families, with alternate palettes and family-specific markings and accessories.
 - Searchable Squad reserves, slot-by-slot comparisons against the current arena forecast, formation order and presets.
 - Signal Sequence and Counter Lab offer 12 optional puzzles that unlock Studio parts.
 - Evolution, Squad, Battle, Explore and Archive contain the core game views.
@@ -84,4 +84,4 @@ All app data, names, and sprites should remain original and brand-safe.
 
 ## Status
 
-Version 0.24 adds cosmetic design, optional training puzzles and tactical squad comparisons. The next waves expand support across the creature catalogue and bring the squad comparison to more encounters.
+Version 0.25 completes Creature Studio support across the playable catalogue. The next wave brings squad comparisons to campaign and expedition encounters.

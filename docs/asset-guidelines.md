@@ -49,11 +49,17 @@ public/assets/
 
 ## Creature Studio
 
-Studio forms use original 48×48 indexed pixel art. The manifest in `src/app/data/creature-studio.data.ts`
-defines a stable monster ID, two six-color palettes, ordered base shapes and the marking and accessory
-anchors. Each color slot has the same function in both palettes. Use integer coordinates and check
-every module at both anchor points. Keep a distinctive outline, a readable face and a shared motif
-across each evolution family.
+Studio forms use original 48×48 indexed pixel art. The [family catalogue](../src/app/data/studio-families.data.ts)
+defines stable IDs, palettes and the family-specific marking and accessory. The eight starter forms
+are defined in [starter art](../src/app/data/creature-studio.data.ts). The other 63 are defined in
+[family art](../src/app/data/creature-family-art.data.ts), which loads when requested.
+
+Give every form a distinct contour, a face that reads at card size and two attachment points.
+Use darker facets to show how the silhouette is built and pick highlights that express the material.
+Tideglass has refracted water and ice, Briarwood has leaf veins and split bark, Cinderforge has mineral
+fissures, Eclipse has veiled faces, Sunweave has membrane markings and crests, Stoneheart has quartz
+seams, Iron Foundry has vents and armor plates, Spore Circuit has spores, and Verdigris has copper shells.
+Keep the six swatch roles consistent across both palettes and check every module on the integer grid.
 
 The app composites the base, marking and accessory onto one transparent PNG and reuses it across
 the creature portraits and battle stage. The existing SVG serves as a fallback. For each new form,

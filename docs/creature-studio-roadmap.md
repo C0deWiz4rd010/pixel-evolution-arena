@@ -1,5 +1,14 @@
 # Pixel Evolution Arena masterplan
 
+## 0.25 release
+
+- Every playable form has a 48×48 artwork recipe, two palettes and anchors for markings and accessories.
+- Nine families share recognizable motifs. Tideglass splits into wave and ice forms. Eclipse pairs
+  obsidian wings with a wisp branch. Sunweave pairs sunlit raptors with pale moth wings.
+  Verdigris keeps its mossy copper-shell art until Ironmoss evolves into the shared Iron Foundry line.
+- Each family supplies one marking and one accessory. Players can filter the Studio roster by family
+  and name, and open the Studio from their selected creature in the Collection.
+
 ## 0.24 release
 
 - **Creature Studio** under Squad adds designs for Bubblit, Aquabun, Sproutbit, Leafbyte, Emberling,
@@ -18,12 +27,11 @@
 
 ## Next releases
 
-1. Roll out Studio support family by family. Start with the existing starter branches and complete
-   each family before publishing the next. Preserve a shared motif and make silhouettes readable
-   at small sizes. Add new playable species only alongside a reachable route and a tactical role.
-2. Extend the lineup preview to campaign and expedition encounters. Teach more encounter rules
+1. Extend the lineup preview to campaign and expedition encounters. Teach more encounter rules
    through loan squads in the Konterlabor. Add and tune encounters around at least two viable
    squad compositions, checked with the tactical simulator.
+2. Add new playable species with a reachable evolution route, a distinct tactical role and full
+   Creature Studio support. Use the family art guidance for outlines, motifs and attachment points.
 3. Recheck the existing layout and action hierarchy as new content ships. Run visual checks on
    narrow phones and with all three visual profiles before expanding the catalogue again.
 
