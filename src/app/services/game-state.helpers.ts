@@ -43,6 +43,8 @@ export const STARTER_PLAYER_STATE: PlayerState = {
   totalBioData: 0,
   scanProgress: {},
   researchNodes: [],
+  creatureDesigns: {},
+  completedTraining: [],
 };
 
 export const STARTER_COMBAT_STATS: CombatStats = { criticalWins: 0, overdrivesUsed: 0, itemsUsed: 0, flawlessWins: 0, gauntletBestWave: 0 };
@@ -106,6 +108,8 @@ export function clonePlayerState(player: PlayerState): PlayerState {
     totalBioData: player.totalBioData,
     scanProgress: { ...player.scanProgress },
     researchNodes: [...player.researchNodes],
+    creatureDesigns: Object.fromEntries(Object.entries(player.creatureDesigns).map(([id, design]) => [id, { ...design }])),
+    completedTraining: [...player.completedTraining],
   };
 }
 
@@ -148,8 +152,9 @@ export function cloneBattleLogs(logs: BattleLog[]): BattleLog[] {
  * Bind an already structurally sanitized player (see SaveStateService.parseSnapshot) to the
  * current roster: drop ids that no longer exist so stale saves cannot reference ghost creatures.
  */
-export function sanitizePlayerState(player: PlayerState): PlayerState {
+export function sanitizePlayerState(player: PlayerState, roster: readonly Monster[]): PlayerState {
   const known = (id: string | null | undefined): id is string => !!id && STARTER_MONSTER_IDS.has(id);
+  const unlocked = new Set(roster.filter((monster) => monster.unlocked).map((monster) => monster.id));
   const cloned = clonePlayerState(player);
   return {
     ...cloned,
@@ -165,6 +170,7 @@ export function sanitizePlayerState(player: PlayerState): PlayerState {
     gearLoadout: Object.fromEntries(Object.entries(cloned.gearLoadout).filter(([monsterId]) => known(monsterId))),
     monsterMastery: Object.fromEntries(Object.entries(cloned.monsterMastery).filter(([monsterId]) => known(monsterId))),
     scanProgress: Object.fromEntries(Object.entries(cloned.scanProgress).filter(([monsterId]) => known(monsterId))),
+    creatureDesigns: Object.fromEntries(Object.entries(cloned.creatureDesigns).filter(([id]) => unlocked.has(id))),
   };
 }
 
@@ -192,6 +198,8 @@ export function hasProgressBeyondStarter(player: PlayerState, monsters: Monster[
     (player.defeatedBosses?.length ?? 0) > 0 ||
     (player.claimedChapters?.length ?? 0) > 0 ||
     (player.expeditionCores ?? 0) > 0 ||
+    player.completedTraining.length > 0 ||
+    Object.keys(player.creatureDesigns).length > 0 ||
     player.expedition != null ||
     (player.dailyDirective ? player.dailyDirective.progress > 0 || player.dailyDirective.claimed : false)
   ) {

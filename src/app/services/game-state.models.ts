@@ -13,8 +13,10 @@ export type GameSectionName =
   | 'Evolution Tree'
   | 'Squad'
   | 'Forge'
+  | 'Studio'
   | 'Arena'
   | 'Expedition'
+  | 'Training'
   | 'Collection'
   | 'Research'
   | 'Campaign'
@@ -23,6 +25,7 @@ export type GameSectionName =
   | 'Settings';
 
 export interface EvolutionRevealInfo {
+  monsterId: string;
   fromName: string;
   toName: string;
   stage: MonsterStage;

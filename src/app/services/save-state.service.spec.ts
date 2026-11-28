@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { MONSTERS } from '../data/monsters.data';
-import { SaveStateData, serializeMonsterProgress } from '../models/save-state.model';
+import { SAVE_STATE_VERSION, SaveStateData, serializeMonsterProgress } from '../models/save-state.model';
 import { SaveStateService } from './save-state.service';
 
 class MemoryStorage implements Storage {
@@ -89,7 +89,7 @@ describe('save state service', () => {
       },
     });
 
-    expect(snapshot?.saveVersion).toBe(13);
+    expect(snapshot?.saveVersion).toBe(SAVE_STATE_VERSION);
     expect(service.syncState()).toBe('ready');
 
     const loaded = service.loadState();
@@ -129,7 +129,7 @@ describe('save state service', () => {
     const service = new SaveStateService();
     const loaded = service.loadState();
 
-    expect(loaded?.saveVersion).toBe(13);
+    expect(loaded?.saveVersion).toBe(SAVE_STATE_VERSION);
     expect(loaded?.player.coins).toBe(500);
     expect(loaded?.player.winStreak).toBe(0);
     expect(loaded?.player.bestWinStreak).toBe(0);
@@ -178,7 +178,7 @@ describe('save state service', () => {
     const service = new SaveStateService();
     const loaded = service.loadState();
 
-    expect(loaded?.saveVersion).toBe(13);
+    expect(loaded?.saveVersion).toBe(SAVE_STATE_VERSION);
     expect(loaded?.player.squadPresets).toEqual([]);
     expect(loaded?.player.winStreak).toBe(1);
     expect(loaded?.player.pinnedChaseId).toBeNull();
@@ -214,7 +214,7 @@ describe('save state service', () => {
     const service = new SaveStateService();
     const loaded = service.loadState();
 
-    expect(loaded?.saveVersion).toBe(13);
+    expect(loaded?.saveVersion).toBe(SAVE_STATE_VERSION);
     expect(loaded?.player.pinnedChaseId).toBeNull();
     expect(loaded?.player.claimedStageMilestones).toEqual([]);
     expect(loaded?.player.claimedMilestones).toEqual([3, 5]);
@@ -275,7 +275,7 @@ describe('save state service', () => {
       battleLogs: [],
     });
     expect(issue).toBeNull();
-    expect(snapshot?.saveVersion).toBe(13);
+    expect(snapshot?.saveVersion).toBe(SAVE_STATE_VERSION);
     expect(snapshot?.player.bioData).toBe(0);
     expect(snapshot?.player.researchNodes).toEqual([]);
     expect(snapshot?.player.scanProgress).toEqual({});
@@ -296,6 +296,48 @@ describe('save state service', () => {
     expect(snapshot?.player.bioData).toBe(0);
     expect(snapshot?.player.squadIds).toEqual([MONSTERS[0].id]);
     expect(snapshot?.player.inventory).toEqual(['Repair Cell']);
+  });
+
+  it('opens a v13 save with no studio progress and keeps existing state', () => {
+    const savedMonster = serializeMonsterProgress(MONSTERS[0]);
+    const { snapshot, issue } = new SaveStateService().parseSnapshot({
+      saveVersion: 13,
+      savedAt: new Date().toISOString(),
+      player: { coins: 500, dnaShards: 20, squadIds: [savedMonster.id] },
+      monsters: [savedMonster],
+      battleLogs: [],
+    });
+    expect(issue).toBeNull();
+    expect(snapshot?.saveVersion).toBe(14);
+    expect(snapshot?.player.creatureDesigns).toEqual({});
+    expect(snapshot?.player.completedTraining).toEqual([]);
+    expect(snapshot?.player.coins).toBe(500);
+    expect(snapshot?.player.squadIds).toEqual([savedMonster.id]);
+    expect(snapshot?.monsters).toEqual([savedMonster]);
+  });
+
+  it('drops unsupported forms, invalid parts and rewards missing their puzzle milestones on import', () => {
+    const { snapshot, issue } = new SaveStateService().parseSnapshot({
+      saveVersion: 14,
+      savedAt: new Date().toISOString(),
+      player: {
+        completedTraining: ['signal-1', 'signal-1', 'signal-2', 'signal-3', 'unknown'],
+        creatureDesigns: {
+          M001: { palette: 'invalid', marking: 'signal-stars', accessory: 'counter-crown' },
+          M002: { palette: 'alternate', marking: 'counter-charm', accessory: 'pin' },
+          M003: { palette: 'original', marking: 'signal-glyph', accessory: null },
+          M016: { palette: 'alternate', marking: 'stripe', accessory: 'crest' },
+        },
+      },
+      monsters: [],
+      battleLogs: [],
+    });
+    expect(issue).toBeNull();
+    expect(snapshot?.player.completedTraining).toEqual(['signal-1', 'signal-2', 'signal-3']);
+    expect(snapshot?.player.creatureDesigns).toEqual({
+      M001: { palette: 'original', marking: 'signal-stars', accessory: null },
+      M002: { palette: 'alternate', marking: null, accessory: 'pin' },
+    });
   });
 
   it('falls back to roster stats when saved monster numbers are invalid', () => {

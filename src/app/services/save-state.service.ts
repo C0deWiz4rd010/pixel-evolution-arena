@@ -3,6 +3,7 @@ import { Monster } from '../models/monster.model';
 import { SaveStateData, SaveStateSnapshot, SAVE_STATE_VERSION, SavedMonsterProgress } from '../models/save-state.model';
 import { RESEARCH_NODE_IDS } from '../data/research.data';
 import { MIN_XP_BAR, XP_BASE_SCALE } from '../rules/xp.rules';
+import { sanitizeDesigns, sanitizeTrainingProgress } from '../rules/creature-studio.rules';
 
 const SAVE_STORAGE_KEY = 'pixel-evolution-arena.save';
 const SAVE_BACKUP_KEY = 'pixel-evolution-arena.save-backup';
@@ -205,6 +206,7 @@ function migrateSnapshot(snapshot: SaveStateSnapshot): SaveStateSnapshot | null 
 
 function ensurePlayerDefaults(snapshot: SaveStateSnapshot): SaveStateSnapshot {
   const player = snapshot.player as Partial<SaveStateSnapshot['player']>;
+  const completedTraining = sanitizeTrainingProgress(player.completedTraining);
   return {
     ...snapshot,
     player: {
@@ -256,6 +258,8 @@ function ensurePlayerDefaults(snapshot: SaveStateSnapshot): SaveStateSnapshot {
       totalBioData: nonNegative(player.totalBioData),
       scanProgress: sanitizeScanProgress(player.scanProgress),
       researchNodes: sanitizeResearchNodes(player.researchNodes),
+      creatureDesigns: sanitizeDesigns(player.creatureDesigns, completedTraining),
+      completedTraining,
     },
   };
 }

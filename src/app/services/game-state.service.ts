@@ -273,12 +273,75 @@ export class GameStateService {
 
   readonly activeFormation = computed(() => this.getArenaFormation(this.player().battlesFought + 1));
 
-  /** Enemies for the current battle; gauntlet scales them per wave. */
-  readonly activeEnemies = computed<EnemyMonster[]>(() => {
+  readonly activeEnemies = computed(() => this.arenaLineup().enemies);
+  readonly enemyPower = computed(() => this.arenaLineup().enemyPower);
+
+  readonly upcomingArenaThreat = computed(() => this.getArenaThreatProfile(this.player().battlesFought + 1));
+
+  readonly arenaDirective = computed<ArenaRunDirective>(() => {
     const formation = this.activeFormation();
-    const squadSize = this.squad().length;
+    const threat = this.upcomingArenaThreat();
+
+    return {
+      title: `${formation.tier} // ${formation.name}`,
+      objective: formation.objective,
+      rewardFocus: `${formation.rewardFocus} ${threat.rewardModifier > 1 ? `${threat.label} bonus live.` : ''}`.trim(),
+      tacticalHint: `${formation.tacticalHint} ${threat.detail}`.trim(),
+    };
+  });
+
+  readonly activeMutator = computed<MutatorDef>(() => getMutatorForBattle(this.player().battlesFought + 1));
+  readonly arenaLineup = computed(() => this.assessArenaLineup(this.squad(), this.teamPower()));
+  readonly squadSynergies = computed(() => this.arenaLineup().synergies);
+  readonly squadTypePressure = computed(() => this.arenaLineup().pressure);
+  readonly enemyTypePressure = computed(() => this.arenaLineup().enemyPressure);
+  readonly traitBonus = computed(() => this.arenaLineup().traits);
+  readonly mutatorModifier = computed(() => this.arenaLineup().mutator);
+  readonly squadBattleModifier = computed(() => this.arenaLineup().squadModifier);
+  readonly enemyBattleModifier = computed(() => this.arenaLineup().enemyModifier);
+
+  /** Summed attack bonus from the currently equipped consumables (matches the engine). */
+  readonly equippedAttackBonus = computed(() =>
+    this.equippedConsumables().reduce((total, name) => {
+      const effect = getConsumableDef(name)?.effect;
+      return total + (effect?.attackBonus ?? (effect?.kind === 'rally' ? 0.06 : 0));
+    }, 0),
+  );
+
+  readonly effectivePlayerModifier = computed(() => this.arenaLineup().playerModifier);
+  readonly battleOutlook = computed(() => this.arenaLineup().outlook);
+
+  /** Shared by the arena and by the preview of a proposed squad. */
+  assessArenaLineup(squad: Monster[], teamPower = squad.reduce(
+    (total, monster) => total + getMonsterPower(this.gear.getEffectiveMonster(monster)),
+    0,
+  )) {
+    const enemies = this.scaleArenaEnemies(squad.length, teamPower);
+    const enemyPower = enemies.reduce((total, enemy) => total + getMonsterPower(enemy), 0);
+    const types = squad.map((monster) => monster.type);
+    const enemyTypes = enemies.map((enemy) => enemy.type);
+    const synergies = evaluateSquadSynergies(squad);
+    const pressure = evaluateTypePressure(types, enemyTypes);
+    const enemyPressure = evaluateTypePressure(enemyTypes, types, true);
+    const traits = totalSquadTraitBonus(squad);
+    const mutator = resolveMutator(this.activeMutator(), types);
+    const squadModifier = calculateSquadBattleModifier(synergies, pressure.modifier) +
+      traits.attackBonus + mutator.playerAttackBonus;
+    const playerModifier = squadModifier + this.battleStance().attackMod + this.comboCharge() +
+      this.equippedAttackBonus() + (this.overdriveArmed() && this.overdriveReady() ? OVERDRIVE_ATTACK_BONUS : 0);
+    const enemyModifier = calculateEnemyBattleModifier(
+      this.activeFormation().enemyModifier + this.upcomingArenaThreat().enemyModifier +
+        this.battleCategory().enemyModifier + mutator.enemyModifier,
+      enemyPressure.modifier,
+    );
+    const outlook = predictBattleOutlook({ teamPower, enemyPower, playerModifier, enemyModifier, hasSquad: squad.length > 0 });
+    return { teamPower, enemyPower, enemies, synergies, pressure, enemyPressure, traits, mutator, squadModifier, playerModifier, enemyModifier, outlook };
+  }
+
+  private scaleArenaEnemies(squadSize: number, teamPower: number): EnemyMonster[] {
+    const formation = this.activeFormation();
     const target =
-      playerPowerReference(this.player().battlesWon, squadSize, this.teamPower()) *
+      playerPowerReference(this.player().battlesWon, squadSize, teamPower) *
       ENEMY_TIER_RATIO[formation.tier] *
       CATEGORY_POWER_FACTOR[this.battleCategoryId()];
     const base = squadSize > 0 ? scaleEnemiesToPower(formation.enemies, target) : formation.enemies;
@@ -295,83 +358,8 @@ export class GameStateService {
       defense: Math.round(enemy.defense * growth),
       speed: Math.round(enemy.speed * growth),
     }));
-  });
+  }
 
-  readonly enemyPower = computed(() => this.activeEnemies().reduce((total, enemy) => total + getMonsterPower(enemy), 0));
-
-  readonly upcomingArenaThreat = computed(() => this.getArenaThreatProfile(this.player().battlesFought + 1));
-
-  readonly arenaDirective = computed<ArenaRunDirective>(() => {
-    const formation = this.activeFormation();
-    const threat = this.upcomingArenaThreat();
-
-    return {
-      title: `${formation.tier} // ${formation.name}`,
-      objective: formation.objective,
-      rewardFocus: `${formation.rewardFocus} ${threat.rewardModifier > 1 ? `${threat.label} bonus live.` : ''}`.trim(),
-      tacticalHint: `${formation.tacticalHint} ${threat.detail}`.trim(),
-    };
-  });
-
-  readonly squadSynergies = computed(() => evaluateSquadSynergies(this.squad()));
-
-  readonly squadTypePressure = computed(() => evaluateTypePressure(this.squad().map((monster) => monster.type), this.activeEnemies().map((enemy) => enemy.type)));
-
-  readonly enemyTypePressure = computed(() => evaluateTypePressure(this.activeEnemies().map((enemy) => enemy.type), this.squad().map((monster) => monster.type), true));
-
-  // --- Signature traits + battlefield mutators (additive, neutral by default) ---
-  readonly activeMutator = computed<MutatorDef>(() => getMutatorForBattle(this.player().battlesFought + 1));
-  readonly traitBonus = computed(() => totalSquadTraitBonus(this.squad()));
-  readonly mutatorModifier = computed(() => resolveMutator(this.activeMutator(), this.squad().map((monster) => monster.type)));
-
-  readonly squadBattleModifier = computed(
-    () =>
-      calculateSquadBattleModifier(this.squadSynergies(), this.squadTypePressure().modifier) +
-      this.traitBonus().attackBonus +
-      this.mutatorModifier().playerAttackBonus,
-  );
-
-  readonly enemyBattleModifier = computed(() => {
-    return calculateEnemyBattleModifier(
-      this.activeFormation().enemyModifier +
-        this.upcomingArenaThreat().enemyModifier +
-        this.battleCategory().enemyModifier +
-        this.mutatorModifier().enemyModifier,
-      this.enemyTypePressure().modifier,
-    );
-  });
-
-  /** Summed attack bonus from the currently equipped consumables (matches the engine). */
-  readonly equippedAttackBonus = computed(() =>
-    this.equippedConsumables().reduce((total, name) => {
-      const effect = getConsumableDef(name)?.effect;
-      return total + (effect?.attackBonus ?? (effect?.kind === 'rally' ? 0.06 : 0));
-    }, 0),
-  );
-
-  /**
-   * Every active player-side attack modifier folded into one number, mirroring
-   * the engine's playerAttackBonus so the forecast reflects stance, combo,
-   * consumables and an armed Overdrive — not just squad synergy.
-   */
-  readonly effectivePlayerModifier = computed(
-    () =>
-      this.squadBattleModifier() +
-      this.battleStance().attackMod +
-      this.comboCharge() +
-      this.equippedAttackBonus() +
-      (this.overdriveArmed() && this.overdriveReady() ? OVERDRIVE_ATTACK_BONUS : 0),
-  );
-
-  readonly battleOutlook = computed(() =>
-    predictBattleOutlook({
-      teamPower: this.teamPower(),
-      enemyPower: this.enemyPower(),
-      playerModifier: this.effectivePlayerModifier(),
-      enemyModifier: this.enemyBattleModifier(),
-      hasSquad: this.squad().length > 0,
-    }),
-  );
   readonly recommendedTacticalPulse = computed<TacticalPulseChoice>(() => {
     const session = this.battleSession();
     const decision = session?.pendingDecision === 'pulse' ? recommendedDecision(session) : null;
@@ -1433,8 +1421,9 @@ export class GameStateService {
 
   /** Load a validated snapshot into live state and sync the audio/animation side services. */
   private applySnapshot(snapshot: SaveStateSnapshot): void {
-    this.monsters.set(this.saveState.restoreMonsters(createStarterMonsters(), snapshot.monsters));
-    this.player.set(sanitizePlayerState(snapshot.player));
+    const roster = this.saveState.restoreMonsters(createStarterMonsters(), snapshot.monsters);
+    this.monsters.set(roster);
+    this.player.set(sanitizePlayerState(snapshot.player, roster));
     this.battleLogs.set(snapshot.battleLogs.length ? cloneBattleLogs(snapshot.battleLogs) : createStarterBattleLogs());
     this.lastReward.set(snapshot.lastReward ? { ...snapshot.lastReward } : null);
     this.lastBattleThreat.set(snapshot.lastBattleThreat ? { ...snapshot.lastBattleThreat } : null);
@@ -1500,6 +1489,7 @@ export class GameStateService {
   private showEvolutionReveal(source: Monster, target: Monster): void {
     if (this.revealTimer) clearTimeout(this.revealTimer);
     this.evolutionReveal.set({
+      monsterId: target.id,
       fromName: source.name,
       toName: target.name,
       stage: target.stage,

@@ -1,6 +1,7 @@
 import { DailyDirectiveState } from '../rules/daily.rules';
 import { GearInstance, GearLoadout } from '../models/gear.model';
 import { ExpeditionState } from '../models/expedition.model';
+import { CreatureDesign } from './creature-studio.model';
 
 export interface SquadPreset {
   id: string;
@@ -135,6 +136,8 @@ export interface PlayerState {
   scanProgress: Record<string, number>;
   /** Unlocked Research Lab node ids. */
   researchNodes: string[];
+  creatureDesigns: Record<string, CreatureDesign>;
+  completedTraining: string[];
 }
 
 export const DEFAULT_SETTINGS: PlayerSettings = {

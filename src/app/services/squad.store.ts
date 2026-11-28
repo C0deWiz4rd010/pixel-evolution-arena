@@ -39,6 +39,17 @@ export class SquadStore {
     this.store.player.update((player) => ({ ...player, squadIds: player.squadIds.filter((squadId) => squadId !== id) }));
   }
 
+  moveSquadMember(id: string, direction: -1 | 1): void {
+    this.store.player.update((player) => {
+      const from = player.squadIds.indexOf(id);
+      const to = from + direction;
+      if (from < 0 || to < 0 || to >= player.squadIds.length) return player;
+      const squadIds = [...player.squadIds];
+      [squadIds[from], squadIds[to]] = [squadIds[to], squadIds[from]];
+      return { ...player, squadIds };
+    });
+  }
+
   replaceSquadMember(removeId: string, addId: string): void {
     const monster = this.store.getMonsterById(addId);
     if (!monster?.unlocked) {
