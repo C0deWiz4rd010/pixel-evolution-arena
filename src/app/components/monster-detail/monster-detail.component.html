@@ -29,6 +29,12 @@
       <span>SPD <strong>{{ v.monster.speed }}</strong></span>
     </div>
 
+    <div class="detail-actions">
+      <button type="button" class="primary-action" [disabled]="v.addToSquadReason !== null" (click)="game.squadOps.addToSquad(v.monster.id)">Add to Squad</button>
+      @if (studio.canCustomize(v.monster.id)) { <button type="button" class="customize-action" [class.primary]="v.addToSquadReason !== null" (click)="openStudio(v.monster.id)">{{ 'editCreature' | studioText }}</button> }
+      @if (v.addToSquadReason; as reason) { <p class="action-note">{{ reason }}</p> }
+    </div>
+
     @if (v.mastery; as mastery) {
       <section class="mastery-panel" aria-label="Battle mastery">
         <div class="mastery-title"><div><span>Battle Mastery</span><strong>{{ mastery.battleXp }} MP</strong></div><small>{{ mastery.goalLabel }}</small></div>
@@ -41,12 +47,6 @@
         }
       </section>
     }
-
-    <div class="detail-actions">
-      <button type="button" class="primary-action" [disabled]="v.addToSquadReason !== null" (click)="game.squadOps.addToSquad(v.monster.id)">Add to Squad</button>
-      @if (studio.canCustomize(v.monster.id)) { <button type="button" (click)="openStudio(v.monster.id)">{{ 'editCreature' | studioText }}</button> }
-      @if (v.addToSquadReason; as reason) { <p class="action-note">{{ reason }}</p> }
-    </div>
 
     <section class="training-plan tone-{{ v.plan.tone }}" aria-label="Recommended evolution action">
       <span>{{ v.plan.status }}</span><h3>{{ v.plan.title }}</h3><p>{{ v.plan.detail }}</p>

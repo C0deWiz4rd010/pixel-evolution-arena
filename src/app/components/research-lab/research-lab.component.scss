@@ -323,7 +323,9 @@
   }
 
   &.status-locked {
-    opacity: 0.62;
+    border-style: dashed;
+    border-color: var(--ui-edge);
+    background: var(--ui-ink);
   }
 }
 

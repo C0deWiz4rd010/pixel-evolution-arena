@@ -13,11 +13,5 @@ export class TabNavigationComponent {
   @Input({ required: true }) activeSection: PrimarySection = 'Evolve';
   @Output() sectionChange = new EventEmitter<PrimarySection>();
 
-  readonly tabs: ReadonlyArray<{ label: PrimarySection; icon: string }> = [
-    { label: 'Evolve', icon: 'EV' },
-    { label: 'Squad', icon: 'SQ' },
-    { label: 'Battle', icon: 'VS' },
-    { label: 'Explore', icon: 'EX' },
-    { label: 'Archive', icon: 'DX' },
-  ];
+  readonly tabs: readonly PrimarySection[] = ['Evolve', 'Squad', 'Battle', 'Explore', 'Archive'];
 }

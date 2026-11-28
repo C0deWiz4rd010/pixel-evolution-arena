@@ -25,4 +25,14 @@ button { min-height: 44px; }
 .swatches i { width: 0.6rem; height: 0.6rem; }
 .studio-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .studio-status { min-height: 1.25em; margin: 0; }
-@media (max-width: 700px) { .studio-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .studio-grid { grid-template-columns: minmax(0, 1fr); }
+  .portrait-bay img { width: min(144px, 100%); }
+  .studio-roster {
+    grid-template-columns: none;
+    grid-auto-columns: 85px;
+    grid-auto-flow: column;
+    overflow-x: auto;
+    padding-block-end: 0.25rem;
+  }
+}

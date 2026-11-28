@@ -62,7 +62,7 @@ interface FloatingNumber {
   vy: number;
 }
 
-const STAGE_HEIGHT = 360;
+const STAGE_HEIGHT = 332;
 const UNIT_SPRITE_HEIGHT = 140;
 const HP_BAR_WIDTH = 110;
 const HP_BAR_HEIGHT = 7;
@@ -84,12 +84,7 @@ const HP_BAR_HEIGHT = 7;
         display: block;
         width: 100%;
         height: ${STAGE_HEIGHT}px;
-        border-radius: 14px;
         overflow: hidden;
-        background:
-          radial-gradient(120% 90% at 50% 8%, rgba(18, 216, 255, 0.14), transparent 60%),
-          linear-gradient(180deg, rgba(8, 14, 28, 0.92), rgba(6, 10, 22, 0.96));
-        box-shadow: inset 0 0 0 1px rgba(60, 120, 200, 0.25), inset 0 -30px 60px rgba(0, 0, 0, 0.45);
       }
       .pixi-host {
         position: absolute;

@@ -1,17 +1,17 @@
 <section class="hud-panel squad-view">
   <header class="squad-header">
-    <div><span>Squad</span><h2>Build Your Team</h2><p>Fill three roles, compare reserves, then take the squad into battle.</p></div>
+    <div><h2>Build Your Team</h2><p>Compare reserves and order your three squad slots.</p></div>
     <div class="team-power"><span>Team Power</span><strong>{{ game.teamPower() }}</strong><small>{{ powerDeltaLabel() }}</small></div>
   </header>
 
   <section class="squad-primary-actions" aria-label="Squad actions">
-    <div><span>{{ slotsFilled() }}/3 slots filled</span><strong>{{ nextAction().title }}</strong><small>{{ recommendation() }}</small></div>
+    <div><strong>{{ nextAction().title }}</strong><small>{{ recommendation() }}</small></div>
     <button type="button" class="primary" (click)="autoBuildSquad()">Auto Build Best Squad</button>
     <button type="button" [disabled]="!canRunSquadTraining()" (click)="game.runSquadTrainingDrill()">Train Team</button>
   </section>
 
   <section class="formation-board" aria-label="Active squad slots">
-    <div class="section-title"><div><span>Formation</span><h3>{{ slotsFilled() }}/3 Ready</h3></div><small>Vanguard · Sync Core · Anchor</small></div>
+    <div class="section-title"><h3>{{ slotsFilled() }}/3 Ready</h3></div>
     <div class="squad-slots">
       @for (slot of squadSlots(); track slot.index) {
         @if (slot.monster; as monster) {
@@ -24,15 +24,16 @@
             <div class="slot-actions">
               <button type="button" (click)="game.squadOps.selectMonster(monster.id)">Inspect</button>
               <button type="button" class="danger" (click)="game.squadOps.removeFromSquad(monster.id)">Remove</button>
-              <button type="button" [disabled]="slot.index === 0" (click)="game.squadOps.moveSquadMember(monster.id, -1)" [attr.aria-label]="('moveEarlier' | studioText) + ' · ' + monster.name">{{ 'moveEarlier' | studioText }}</button>
-              <button type="button" [disabled]="slot.index === slotsFilled() - 1" (click)="game.squadOps.moveSquadMember(monster.id, 1)" [attr.aria-label]="('moveLater' | studioText) + ' · ' + monster.name">{{ 'moveLater' | studioText }}</button>
+              <button type="button" [disabled]="slot.index === 0" (click)="game.squadOps.moveSquadMember(monster.id, -1)" [attr.aria-label]="('moveEarlier' | studioText) + ' · ' + monster.name">↑</button>
+              <button type="button" [disabled]="slot.index === slotsFilled() - 1" (click)="game.squadOps.moveSquadMember(monster.id, 1)" [attr.aria-label]="('moveLater' | studioText) + ' · ' + monster.name">↓</button>
             </div>
           </article>
         } @else {
           <article class="squad-slot empty">
             <div class="slot-role"><span>Slot {{ slot.index + 1 }}</span><strong>{{ slot.role.label }}</strong></div>
-            <span class="empty-node">+</span><h3>Open Slot</h3><p>{{ slot.role.detail }}</p>
-            @if (recommendedCandidate(); as candidate) { <button type="button" class="primary" (click)="addRecommended()">Add {{ candidate.name }}</button> }
+            <span class="empty-node" aria-hidden="true">+</span>
+            <div class="slot-copy"><h3>Open Slot</h3><small>{{ slot.role.detail }}</small></div>
+            @if (slot.index === slotsFilled() && recommendedCandidate(); as candidate) { <div class="slot-actions"><button type="button" class="primary" (click)="addRecommended()">Add {{ candidate.name }}</button></div> }
           </article>
         }
       }
@@ -40,7 +41,7 @@
   </section>
 
   <section class="reserve-section" aria-label="Unlocked reserve monsters">
-    <div class="section-title"><div><span>Reserves</span><h3>Available Creatures</h3></div><small>{{ candidates().length }} outside squad</small></div>
+    <div class="section-title"><h3>Available Creatures</h3><small>{{ candidates().length }} outside squad</small></div>
     <div class="reserve-filters">
       <label>{{ 'searchReserves' | studioText }}<input #reserveSearchField type="search" [value]="reserveSearch()" (input)="reserveSearch.set($any($event.target).value)" /></label>
       <label><span id="reserve-type-label">{{ 'filterType' | studioText }}</span>

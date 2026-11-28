@@ -1,22 +1,18 @@
 <section class="hud-panel arena-view" [class.battle-live]="anim.isPlaying()" [class.battle-shake]="anim.shake()" [attr.data-flash]="anim.flash()">
   <header class="arena-header">
     <div>
-      <span class="eyebrow">Battle / {{ activeBattleCategory().shortLabel }}</span>
       <h2>Arena Control</h2>
       <p>{{ arenaDirective().title }} · {{ arenaThreat().label }}</p>
     </div>
     <div class="arena-status">
-      <span>{{ anim.isPlaying() ? 'Live combat' : 'Mission forecast' }}</span>
       <strong>{{ terminalStatus() }}</strong>
       <small>{{ battleOutlook().winChancePercent }}% predicted success</small>
     </div>
+    <div class="prep-actions">
+      <button type="button" [disabled]="game.squad().length === 0 || anim.isPlaying()" (click)="applyBattleCoach()">Auto Plan</button>
+      <button type="button" class="primary" [disabled]="anim.isPlaying() || game.tacticalPulseOpen() || game.battleOrderOpen() || game.squad().length === 0" (click)="game.startBattle()">{{ startBattleLabel() }}</button>
+    </div>
   </header>
-
-  <ol class="battle-phases" aria-label="Battle flow">
-    <li [class.active]="!anim.isPlaying() && !game.lastReward()"><span>01</span><strong>Brief</strong></li>
-    <li [class.active]="anim.isPlaying() || game.tacticalPulseOpen()"><span>02</span><strong>Engage</strong></li>
-    <li [class.active]="game.lastReward()"><span>03</span><strong>Grow</strong></li>
-  </ol>
 
   <div class="arena-grid">
     <section class="battle-stage" aria-label="Battle stage">
@@ -41,9 +37,10 @@
       }
 
       <div class="stage-shell">
+        <img class="stage-landscape" src="assets/ui/arena-dusk.webp" alt="" width="724" height="241" decoding="async" />
         <app-pixi-battle-stage class="pixi-battle-stage" />
         @if (!anim.isPlaying() && !game.lastReward()) {
-          <div class="stage-standby" aria-hidden="true"><span>Squad uplink ready</span><strong>Deploy to engage</strong><small>{{ game.squad().length }}/3 signals locked</small></div>
+          <div class="stage-standby" aria-hidden="true"><span>{{ game.squad().length }}/3 squad slots filled</span></div>
         }
         @if (game.tacticalPulseOpen()) {
           <section class="tactical-pulse" aria-label="Tactical Pulse decision" aria-live="assertive">
@@ -106,10 +103,10 @@
           @if (battleSession(); as session) { <div class="command-intel"><span>Battle Intel</span><strong>Round {{ session.round }}/8 · {{ session.phase }}</strong><small>{{ session.combatants.length }} linked units · {{ session.overdriveCharge }}% Overdrive</small></div> }
         </section>
       }
-      <header><span class="eyebrow">Battle Brief</span><h3>Choose the mission</h3><p>Three decisions define risk, pace, and payout.</p></header>
+      <header><h3>Battle Brief</h3></header>
 
       <section class="brief-section">
-        <div class="section-label"><span>01</span><div><strong>Mission</strong><small>Higher pressure pays more.</small></div></div>
+        <div class="section-label"><div><strong>Mission</strong><small>Higher pressure pays more.</small></div></div>
         <div class="choice-grid three" role="radiogroup" aria-label="Mission category">
           @for (category of battleCategories; track category.id) {
             <button type="button" role="radio" [class.active]="activeBattleCategoryId() === category.id" [attr.aria-checked]="activeBattleCategoryId() === category.id" [disabled]="anim.isPlaying() || game.tacticalPulseOpen()" (click)="setBattleCategory(category.id)">{{ category.shortLabel }}</button>
@@ -118,7 +115,7 @@
       </section>
 
       <section class="brief-section">
-        <div class="section-label"><span>02</span><div><strong>Squad Plan</strong><small>{{ activeBattleStance().detail }}</small></div></div>
+        <div class="section-label"><div><strong>Squad Plan</strong><small>{{ activeBattleStance().detail }}</small></div></div>
         <div class="plan-grid" role="radiogroup" aria-label="Squad plan">
           @for (plan of squadPlans; track plan.id) {
             <button type="button" role="radio" [class.active]="activeBattleStanceId() === plan.id" [attr.aria-checked]="activeBattleStanceId() === plan.id" [disabled]="anim.isPlaying() || game.tacticalPulseOpen()" (click)="setBattleStance(plan.id)"><strong>{{ plan.label }}</strong><small>{{ plan.detail }}</small></button>
@@ -127,7 +124,7 @@
       </section>
 
       <section class="brief-section support-section">
-        <div class="section-label"><span>03</span><div><strong>Support</strong><small>Optional tools for difficult runs.</small></div></div>
+        <div class="section-label"><div><strong>Support</strong></div></div>
         <button type="button" class="overdrive-toggle" [class.active]="overdriveArmed()" [disabled]="!overdriveReady() || anim.isPlaying()" (click)="toggleOverdrive()">
           <span>Overdrive {{ overdrivePercent() }}%</span><strong>{{ overdriveArmed() ? 'Armed' : overdriveReady() ? 'Ready' : 'Charging' }}</strong>
         </button>
@@ -145,11 +142,6 @@
         <p>{{ battleOutlook().label }} · {{ battleOutlook().detail }}</p>
         <div class="reward-line"><span>+{{ rewardForecast().win.coins }} CR</span><span>+{{ rewardForecast().win.dnaShards }} DNA</span><span>+{{ rewardForecast().win.xp }} XP</span></div>
       </section>
-
-      <div class="prep-actions">
-        <button type="button" [disabled]="game.squad().length === 0 || anim.isPlaying()" (click)="applyBattleCoach()">Auto Plan</button>
-        <button type="button" class="primary" [disabled]="anim.isPlaying() || game.tacticalPulseOpen() || game.battleOrderOpen() || game.squad().length === 0" (click)="game.startBattle()">{{ startBattleLabel() }}</button>
-      </div>
 
       <details class="advanced-brief">
         <summary>Advanced Run <span>{{ battleMode() === 'gauntlet' ? 'Gauntlet ' + gauntletWave() : 'Standard' }}</span></summary>

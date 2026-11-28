@@ -40,10 +40,23 @@ export class EvolutionTreeComponent {
     return roots;
   });
 
+  readonly activeRoot = computed(() => {
+    const id = this.game.selectedMonster()?.id;
+    return id ? (this.familyIndex().get(id) ?? id) : '';
+  });
+
+  readonly familyOptions = computed(() => {
+    const representatives = new Map<string, Monster>();
+    const roots = this.familyIndex();
+    for (const monster of this.game.monsters()) {
+      const root = roots.get(monster.id) ?? monster.id;
+      if (monster.unlocked && !representatives.has(root)) representatives.set(root, monster);
+    }
+    return [...representatives.entries()].map(([root, monster]) => ({ root, monster }));
+  });
+
   readonly activeFamily = computed(() => {
-    const selected = this.game.selectedMonster();
-    if (!selected) return [];
-    const root = this.familyIndex().get(selected.id) ?? selected.id;
+    const root = this.activeRoot();
     return this.game
       .monsters()
       .filter((monster) => (this.familyIndex().get(monster.id) ?? monster.id) === root)
@@ -51,13 +64,6 @@ export class EvolutionTreeComponent {
   });
 
   readonly familyUnlocked = computed(() => this.activeFamily().filter((monster) => monster.unlocked).length);
-  readonly visibleFamily = computed(() => {
-    const family = this.activeFamily();
-    const selectedIndex = family.findIndex((monster) => monster.id === this.game.player().selectedMonsterId);
-    const start = Math.max(0, Math.min(selectedIndex - 1, family.length - 6));
-    return family.slice(start, start + 6);
-  });
-  readonly hiddenFamilyCount = computed(() => Math.max(0, this.activeFamily().length - this.visibleFamily().length));
   readonly nextDiscovery = computed(() => {
     const selected = this.game.selectedMonster();
     const direct = selected ? this.game.getEvolutionTargets(selected).find((target) => !target.unlocked) : null;
@@ -67,6 +73,11 @@ export class EvolutionTreeComponent {
 
   selectMonster(monster: Monster): void {
     this.game.squadOps.selectMonster(monster.id);
+  }
+
+  selectFamily(root: string): void {
+    const representative = this.familyOptions().find((option) => option.root === root);
+    if (representative) this.selectMonster(representative.monster);
   }
 
   isReady(monster: Monster): boolean {

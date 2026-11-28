@@ -1,14 +1,14 @@
 <nav class="primary-nav" aria-label="Game sections">
-  @for (tab of tabs; track tab.label) {
+  @for (tab of tabs; track tab) {
     <button
       type="button"
       class="primary-nav-item"
-      [class.active]="activeSection === tab.label"
-      [attr.aria-current]="activeSection === tab.label ? 'page' : null"
-      (click)="sectionChange.emit(tab.label)"
+      [class.active]="activeSection === tab"
+      [attr.aria-current]="activeSection === tab ? 'page' : null"
+      (click)="sectionChange.emit(tab)"
     >
-      <span class="primary-nav-icon" aria-hidden="true">{{ tab.icon }}</span>
-      <span>{{ tab.label }}</span>
+      <span class="primary-nav-icon" [attr.data-icon]="tab.toLowerCase()" aria-hidden="true"></span>
+      <span>{{ tab }}</span>
     </button>
   }
 </nav>

@@ -59,3 +59,10 @@ The app composites the base, marking and accessory onto one transparent PNG and 
 the creature portraits and battle stage. The existing SVG serves as a fallback. For each new form,
 verify the grid and modules with the artwork tests, then review the silhouette at the micro, card
 and battle sizes at 1× and 2× device pixel ratios.
+
+## Arena backdrop
+
+The built-in ImageGen tool created the source for [arena-dusk.webp](../public/assets/ui/arena-dusk.webp).
+The runtime image uses the full composition downsampled to 724×241 and encoded as WebP.
+
+> Use case: stylized-concept. Asset type: original low-resolution 16-bit pixel-art stage backdrop for the tactical browser game Pixel Evolution Arena. Make a wide panoramic side-view scene of a quiet abandoned digital arena at dusk, overlooking indigo mountains and a sparse teal signal skyline. A continuous flat low dark fighting deck occupies the bottom quarter. Keep the central and lower play area dark and open so small brightly colored creature sprites remain easy to read. One large subdued copper moon and scattered mint signal lights, jagged pixel rock forms, limited midnight indigo, desaturated teal and antique brass palette. Authentic crisp visible square pixel clusters, clean silhouettes, sparse dithering, no smooth gradients, no text, HUD, logo, people, creatures, weapons or foreground objects. Wide 3:1 landscape composition designed to survive cropping on phones.

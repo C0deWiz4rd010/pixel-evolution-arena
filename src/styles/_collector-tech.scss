@@ -177,30 +177,20 @@ body .app-shell :is(.family-node.locked, .dex-card.locked) {
 }
 
 body .app-shell .family-path {
-  background:
-    linear-gradient(rgba(19, 216, 255, calc(var(--texture-opacity) * 0.12)) 1px, transparent 1px),
-    linear-gradient(
-      90deg,
-      rgba(19, 216, 255, calc(var(--texture-opacity) * 0.12)) 1px,
-      transparent 1px
-    ),
-    var(--surface-canvas);
-  background-size:
-    32px 32px,
-    32px 32px,
-    auto;
+  background: var(--surface-canvas);
 }
 
 body .app-shell .family-node {
-  flex-basis: 144px;
-  min-height: 214px;
-  gap: 0.42rem;
-  padding: var(--card-padding);
+  flex-basis: 124px;
+  min-height: 154px;
+  gap: 0.28rem;
+  padding: 0.45rem;
+  clip-path: none;
 }
 
 body .app-shell .family-node .node-art {
-  width: 116px;
-  height: 116px;
+  width: 84px;
+  height: 84px;
   border-radius: calc(var(--card-radius) - 1px);
   background: radial-gradient(
     circle,
@@ -211,20 +201,6 @@ body .app-shell .family-node .node-art {
 
 body .app-shell :is(.node-art, .dex-sprite, .detail-icon) {
   overflow: hidden;
-}
-
-body .app-shell .node-art img {
-  width: 100%;
-  height: 100%;
-  scale: 1.32;
-}
-
-body .app-shell .dex-sprite img {
-  scale: 1.24;
-}
-
-body .app-shell .detail-icon img {
-  scale: 1.22;
 }
 
 body
@@ -249,23 +225,14 @@ body .app-shell :is(.family-node > strong, .dex-card > strong, .detail-identity 
   letter-spacing: 0.01em;
 }
 
-body .app-shell .completion-mark {
-  top: 0.55rem;
-  right: 0.55rem;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--surface-card);
-  font-family: var(--font-body);
-}
-
 body .app-shell .detail-panel {
   gap: var(--card-gap);
   padding: calc(var(--card-padding) + 0.12rem);
 }
 
 body .app-shell .detail-icon {
-  min-height: 168px;
-  border-color: color-mix(in srgb, var(--stage-color, var(--line)) 55%, var(--card-border));
+  min-height: 132px;
+  border-color: var(--card-border);
   background:
     radial-gradient(
       circle,
@@ -310,13 +277,14 @@ body .app-shell :is(.squad-slot, .dex-card) {
 }
 
 body .app-shell .dex-card {
-  min-height: 210px;
-  gap: 0.42rem;
+  min-height: 151px;
+  gap: 0.25rem;
+  clip-path: none;
 }
 
 body .app-shell .dex-sprite {
-  width: 112px;
-  height: 112px;
+  width: 79px;
+  height: 79px;
 }
 
 body
@@ -372,7 +340,7 @@ body
 }
 
 :root[data-visual-style='pixel-arcade'] body .app-shell :is(.family-node, .dex-card) {
-  min-height: 196px;
+  min-height: 155px;
 }
 
 :root[data-visual-style='tactical-minimal'] body,
@@ -387,7 +355,7 @@ body
 }
 
 :root[data-visual-style='tactical-minimal'] body .app-shell :is(.family-node, .dex-card) {
-  min-height: 224px;
+  min-height: 160px;
 }
 
 @include bp.media-max(nav) {
@@ -397,14 +365,14 @@ body
   }
 
   body .app-shell .family-node {
-    width: 100%;
-    min-height: 118px;
-    padding: 0.62rem;
+    flex-basis: 108px;
+    min-height: 128px;
+    padding: 0.35rem;
   }
 
   body .app-shell .family-node .node-art {
-    width: 78px;
-    height: 88px;
+    width: 70px;
+    height: 70px;
   }
 
   body .app-shell .detail-panel {
@@ -412,11 +380,11 @@ body
   }
 
   body .app-shell .dex-card {
-    min-height: 176px;
+    min-height: 139px;
   }
 
   body .app-shell .dex-sprite {
-    width: 86px;
-    height: 86px;
+    width: 69px;
+    height: 69px;
   }
 }

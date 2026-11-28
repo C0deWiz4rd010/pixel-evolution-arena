@@ -2,14 +2,12 @@
   <section class="hud-panel evolution-workspace">
     <header class="evolve-header">
       <div>
-        <span>Evolution Path</span>
         <h2>Grow Your Collection</h2>
-        <p>Follow one family at a time. Battles and training provide everything needed for the next discovery.</p>
+        <p>Choose a family and trace its evolutions.</p>
       </div>
       <div class="dex-progress" aria-label="Dex collection progress">
         <div><span>Dex</span><strong>{{ game.unlockedCount() }} / {{ game.monsters().length }}</strong></div>
         <i aria-hidden="true"><b [style.width.%]="dexPercent()"></b></i>
-        <small>{{ dexPercent() }}% discovered</small>
       </div>
     </header>
 
@@ -28,42 +26,43 @@
     <section class="family-path" aria-label="Active evolution family">
       <div class="family-heading">
         <div>
-          <span>Active Family</span>
-          <strong>{{ familyUnlocked() }} / {{ activeFamily().length }} forms discovered</strong>
+          <h3>Evolution Path</h3>
+          <small>{{ familyUnlocked() }} / {{ activeFamily().length }} discovered</small>
         </div>
-        <small>Select a form to inspect its route.</small>
+        <select aria-label="Evolution family" [value]="activeRoot()" (change)="selectFamily($any($event.target).value)">
+          @if (activeRoot() && !familyUnlocked()) { <option [value]="activeRoot()">Undiscovered family</option> }
+          @for (family of familyOptions(); track family.root) {
+            <option [value]="family.root">{{ family.monster.name }} family</option>
+          }
+        </select>
       </div>
 
       <div class="family-route">
-        @for (monster of visibleFamily(); track monster.id; let last = $last) {
+        @for (monster of activeFamily(); track monster.id) {
           <button
             type="button"
             class="family-node stage-{{ game.stageClass(monster.stage) }}"
             [class.selected]="game.player().selectedMonsterId === monster.id"
             [class.locked]="!monster.unlocked"
             [class.ready]="isReady(monster)"
+            [attr.aria-pressed]="game.selectedMonster()?.id === monster.id"
             (click)="selectMonster(monster)"
           >
             <span class="node-state">{{ monster.unlocked ? 'DISCOVERED' : isReady(monster) ? 'READY' : game.research.revealLocked() ? 'SCANNED' : 'UNKNOWN' }}</span>
             <app-creature-portrait class="node-art" [monsterId]="monster.id" [src]="monster.spriteUrl" [name]="monster.name" [stage]="monster.stage" size="card" [silhouette]="!monster.unlocked && !game.research.revealLocked()" [decorative]="!monster.unlocked && !game.research.revealLocked()" />
-            <strong>{{ monster.unlocked || game.research.revealLocked() ? monster.name : 'Unknown Form' }}</strong>
+            <strong>{{ monster.unlocked || game.research.revealLocked() ? monster.name : 'Unseen' }}</strong>
             <small>{{ monster.stage }}</small>
-            @if (monster.unlocked) { <span class="completion-mark" aria-hidden="true">OK</span> }
           </button>
-          @if (!last) { <span class="route-link" aria-hidden="true"></span> }
         }
       </div>
-      @if (hiddenFamilyCount() > 0) {
-        <p class="family-overflow-note">{{ hiddenFamilyCount() }} additional branch forms are catalogued in Archive.</p>
-      }
     </section>
 
     <section class="recent-discoveries" aria-label="Recent discoveries">
-      <div><span>Recent Discoveries</span><small>Your collection is taking shape.</small></div>
+      <h3>Recent Discoveries</h3>
       <div class="recent-list">
         @for (monster of recentDiscoveries(); track monster.id) {
           <button type="button" (click)="selectMonster(monster)" [attr.title]="'Inspect ' + monster.name">
-            <app-creature-portrait [monsterId]="monster.id" [src]="monster.spriteUrl" [name]="monster.name" [stage]="monster.stage" size="compact" [decorative]="true" />
+            <app-creature-portrait [monsterId]="monster.id" [src]="monster.spriteUrl" [name]="monster.name" [stage]="monster.stage" size="micro" [decorative]="true" />
             <span>{{ monster.name }}</span>
           </button>
         }

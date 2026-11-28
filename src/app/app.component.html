@@ -4,35 +4,34 @@
   <app-header-hud />
   <app-tab-navigation [activeSection]="activeSection()" (sectionChange)="openSection($event)" />
 
-  <section
-    class="next-goal tone-{{ game.nextCommand().tone }}"
-    aria-label="Recommended next action"
-  >
-    <span class="goal-marker" aria-hidden="true"></span>
-    <div class="goal-copy">
-      <span>Next Goal</span>
-      <strong>{{ game.nextCommand().title }}</strong>
-      <small>{{ game.nextCommand().detail }}</small>
-    </div>
-    <button type="button" (click)="followNextGoal()">{{ game.nextCommand().actionLabel }}</button>
-  </section>
+  <div class="workspace-chrome">
+    <section class="next-goal tone-{{ game.nextCommand().tone }}" aria-label="Recommended next action">
+      <span class="goal-marker" aria-hidden="true"></span>
+      <div class="goal-copy">
+        <span>Next Goal</span>
+        <strong>{{ game.nextCommand().title }}</strong>
+        <small>{{ game.nextCommand().detail }}</small>
+      </div>
+      <button type="button" (click)="followNextGoal()">{{ game.nextCommand().actionLabel }} <span aria-hidden="true">›</span></button>
+    </section>
 
-  @if (secondaryViews().length > 1 || activeView() === 'Settings') {
-    <nav class="secondary-nav" [attr.aria-label]="activeSection() + ' views'">
-      @for (view of secondaryViews(); track view) {
-        <button type="button" [class.active]="activeView() === view" [attr.aria-current]="activeView() === view ? 'page' : null" (click)="openView(view)">
-          @switch (view) {
-            @case ('Studio') { {{ 'studio' | studioText }} }
-            @case ('Training') { {{ 'training' | studioText }} }
-            @default { {{ viewLabel(view) }} }
-          }
-        </button>
-      }
-      @if (activeView() === 'Settings') {
-        <button type="button" class="active" aria-current="page">Settings</button>
-      }
-    </nav>
-  }
+    @if (secondaryViews().length > 1 || activeView() === 'Settings') {
+      <nav class="secondary-nav" [attr.aria-label]="activeSection() + ' views'">
+        @for (view of secondaryViews(); track view) {
+          <button type="button" [class.active]="activeView() === view" [attr.aria-current]="activeView() === view ? 'page' : null" (click)="openView(view)">
+            @switch (view) {
+              @case ('Studio') { {{ 'studio' | studioText }} }
+              @case ('Training') { {{ 'training' | studioText }} }
+              @default { {{ viewLabel(view) }} }
+            }
+          </button>
+        }
+        @if (activeView() === 'Settings') {
+          <button type="button" class="active" aria-current="page">Settings</button>
+        }
+      </nav>
+    }
+  </div>
 
   <section
     class="play-surface"

@@ -15,9 +15,6 @@
   padding-bottom: 0.8rem;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 22%, transparent);
 }
-.expedition-head > div:first-child > span,
-.expedition-decision > div:first-child > span,
-.launch-panel > div:first-child > span,
 .run-summary > span {
   color: var(--line-bright);
   font-size: var(--text-micro);
@@ -84,17 +81,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 0.45fr);
   gap: 0.8rem;
-  min-height: 320px;
+  min-height: 210px;
   align-items: center;
   padding: 1.2rem;
   border: 1px solid color-mix(in srgb, var(--line) 22%, transparent);
-  background:
-    radial-gradient(
-      circle at 80% 50%,
-      color-mix(in srgb, var(--special) 14%, transparent),
-      transparent 34%
-    ),
-    rgba(0, 8, 16, 0.5);
+  background: linear-gradient(120deg, var(--ui-ink) 45%, color-mix(in srgb, var(--special) 14%, var(--ui-ink)));
 }
 .launch-panel > div:first-child {
   display: grid;
@@ -112,26 +103,28 @@
 }
 .launch-panel button {
   width: fit-content;
-  min-width: 220px;
+  padding-inline: 0.85rem;
   min-height: 48px;
 }
 .launch-visual {
   display: grid;
   place-items: center;
   gap: 0.2rem;
+  align-self: stretch;
+  align-content: center;
+  border-inline-start: 1px solid var(--ui-rule);
+  background-image: radial-gradient(circle at center, var(--ui-edge) 1px, transparent 1px);
+  background-size: 8px 8px;
 }
 .launch-visual strong {
   color: var(--special);
   font-size: 5rem;
   line-height: 1;
+  font-family: var(--font-display);
 }
 .launch-visual span {
   font-size: 1.1rem;
   text-transform: uppercase;
-}
-.launch-visual small {
-  color: var(--muted);
-  text-align: center;
 }
 .active-run {
   display: grid;
@@ -279,8 +272,7 @@
 }
 @include bp.media-max(md) {
   .expedition-head {
-    align-items: stretch;
-    flex-direction: column;
+    align-items: center;
   }
   .core-balance {
     text-align: left;
@@ -292,8 +284,12 @@
     flex-wrap: wrap;
   }
   .launch-panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 64px;
+    min-height: 0;
+    padding: 0.75rem;
   }
+  .launch-visual strong { font-size: 3.25rem; }
+  .launch-visual span { font-size: 0.7rem; }
   .run-hud {
     grid-template-columns: 1fr;
   }

@@ -39,6 +39,23 @@ test('evolution discovery updates the selected family and dex', async ({ page })
   await expect(page.getByLabel('Dex collection progress')).not.toHaveText(dexBefore);
 });
 
+test('mobile evolution lets players switch family and inspect every form in its rail', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await dismissOnboarding(page);
+  const family = page.getByRole('combobox', { name: 'Evolution family', exact: true });
+  const route = page.getByRole('region', { name: 'Active evolution family' });
+  await expect(family).toBeVisible();
+  const initial = await route.locator('.family-node').count();
+  expect(initial).toBeGreaterThan(6);
+  await family.selectOption('M002');
+  await expect(page.locator('aside.detail-panel').getByRole('heading', { name: 'Sproutbit' })).toBeVisible();
+  await expect(route.getByRole('button', { name: /Leafbyte/ })).toBeVisible();
+  await route.getByRole('button', { name: /Leafbyte/ }).click();
+  await expect(family).toHaveValue('M002');
+  await expect(page.locator('aside.detail-panel').getByRole('heading', { name: 'Leafbyte' })).toBeVisible();
+});
+
 test('training drill spends coins and grants xp', async ({ page }) => {
   await page.goto('/');
   await dismissOnboarding(page);

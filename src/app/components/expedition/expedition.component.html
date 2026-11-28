@@ -1,9 +1,8 @@
 <section class="hud-panel expedition-view" aria-label="Expedition">
-  <header class="expedition-head"><div><span>Explore</span><h2>Deep Grid Expedition</h2><p>Take one squad through a seven-node run, collect temporary relics, and bank permanent Cores.</p></div><div class="core-balance"><span>Banked Cores</span><strong>{{ cores() }}</strong></div></header>
-
-  <section class="expedition-decision" aria-label="Expedition relay status"><div><span>Next Decision</span><strong>{{ relayStatus().title }}</strong><p>{{ relayStatus().detail }}</p></div><div class="run-metrics"><span>Squad <strong>{{ game.squad().length }}/3</strong></span><span>Relics <strong>{{ run()?.relicIds?.length ?? 0 }}</strong></span><span>Depth <strong>{{ run()?.depth ?? 0 }}/7</strong></span></div><button type="button" class="primary" [disabled]="relayStatus().action === 'Load Squad'" (click)="quickAction()">{{ relayStatus().action }}</button></section>
+  <header class="expedition-head"><div><h2>Deep Grid Expedition</h2><p>Explore with your squad, use relics, and earn Cores.</p></div><div class="core-balance"><span>Banked Cores</span><strong>{{ cores() }}</strong></div></header>
 
   @if (run(); as state) {
+    <section class="expedition-decision" aria-label="Expedition relay status"><div><strong>{{ relayStatus().title }}</strong><p>{{ relayStatus().detail }}</p></div><div class="run-metrics"><span>Squad <strong>{{ game.squad().length }}/3</strong></span><span>Relics <strong>{{ state.relicIds.length }}</strong></span><span>Depth <strong>{{ state.depth }}/7</strong></span></div><button type="button" class="primary" (click)="quickAction()">{{ relayStatus().action }}</button></section>
     @if (state.status === 'active') {
       <section class="active-run">
         <div class="run-hud"><div><span>Run Health</span><strong>{{ state.hp }}/{{ state.maxHp }}</strong><i><em [class.low]="hpPercent() <= 30" [style.width.%]="hpPercent()"></em></i></div><div><span>Depth</span><strong>{{ state.depth }}/7</strong><small>{{ state.rewardCores }} Cores ready</small></div><button type="button" class="danger" (click)="abandon()">Abandon Run</button></div>
@@ -15,7 +14,18 @@
       <section class="run-summary status-{{ state.status }}"><span>{{ state.status === 'won' ? 'Expedition Complete' : 'Run Ended' }}</span><h3>{{ state.lastEvent }}</h3><div><strong>Depth {{ state.depth }}/7</strong><strong>{{ state.relicIds.length }} Relics</strong><strong>{{ state.rewardCores }} Cores</strong></div><button type="button" class="primary" (click)="claim()">Bank Cores</button></section>
     }
   } @else {
-    <section class="launch-panel"><div><span>New Run</span><h3>Launch an Expedition</h3><p>Relics last for one run. Survive all seven nodes to bank the largest Core payout.</p><button type="button" class="primary" [disabled]="game.squad().length === 0" (click)="launch()">{{ game.squad().length === 0 ? 'Build a Squad First' : 'Launch Expedition' }}</button></div><div class="launch-visual"><strong>7</strong><span>Nodes</span><small>One squad · One HP pool · One boss</small></div></section>
+    <section class="launch-panel">
+      <div>
+        <h3>Launch an Expedition</h3>
+        <p>Relics last for one run. Reach the boss with a shared HP pool to earn the largest Core payout.</p>
+        @if (game.squad().length > 0) {
+          <button type="button" class="primary" (click)="launch()">Launch Expedition</button>
+        } @else {
+          <button type="button" class="primary" (click)="game.requestTab('Squad')">Build a Squad First</button>
+        }
+      </div>
+      <div class="launch-visual"><strong>7</strong><span>Nodes</span></div>
+    </section>
   }
 
   <section class="core-exchange" aria-label="Core Exchange">

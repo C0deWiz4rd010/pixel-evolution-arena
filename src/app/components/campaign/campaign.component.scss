@@ -103,10 +103,12 @@
   border-color: var(--success);
 }
 .chapter-card.status-claimed {
-  opacity: 0.72;
+  border-color: var(--ui-rule);
 }
 .chapter-card.status-locked {
-  opacity: 0.48;
+  border-style: dashed;
+  border-color: var(--ui-edge);
+  background: var(--ui-ink);
 }
 .chapter-index {
   display: grid;

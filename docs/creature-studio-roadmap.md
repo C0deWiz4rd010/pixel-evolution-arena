@@ -11,6 +11,10 @@
 - **Training Room** under Explore offers six Signal Sequence and six Counter Lab puzzles. Solving
   three or six different puzzles in one game unlocks its first or second appearance part.
   Puzzle completion and appearance choices are local and persist in save v14.
+- **Interface refresh** moves desktop navigation to a compact side rail and retains the mobile
+  bottom bar. Evolution has a family picker and a scrollable route. Squad cards keep formation
+  controls within reach on phones. Arena starts from its header and uses a new pixel landscape.
+  Expedition has a single launch panel. Archive puts the selected creature beside or above its grid.
 
 ## Next releases
 
@@ -20,8 +24,8 @@
 2. Extend the lineup preview to campaign and expedition encounters. Teach more encounter rules
    through loan squads in the Konterlabor. Add and tune encounters around at least two viable
    squad compositions, checked with the tactical simulator.
-3. Review Evolution, Collection, Arena and Expedition for visible next actions and readable
-   creatures. Check all visual profiles on narrow phones before expanding the catalogue again.
+3. Recheck the existing layout and action hierarchy as new content ships. Run visual checks on
+   narrow phones and with all three visual profiles before expanding the catalogue again.
 
 ## Release checks
 
