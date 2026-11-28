@@ -407,3 +407,6 @@
     flex-direction: column;
   }
 }
+img[src^='data:image/png'] {
+  image-rendering: pixelated;
+}

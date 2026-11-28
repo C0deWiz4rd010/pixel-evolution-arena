@@ -1,5 +1,5 @@
-import { stillSprite } from '../../rules/sprite.rules';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { CreatureArtService } from '../../services/creature-art.service';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { Monster } from '../../models/monster.model';
 import { stageClass } from '../../rules/stage.rules';
 
@@ -11,7 +11,8 @@ import { stageClass } from '../../rules/stage.rules';
 })
 export class MonsterCardComponent {
   /** Frozen sprite copy for list/grid rendering (see sprite.rules). */
-  readonly still = stillSprite;
+  private readonly art = inject(CreatureArtService);
+  readonly still = (monster: Monster) => this.art.resolve(monster.id, monster.spriteUrl, 'still');
   @Input({ required: true }) monster!: Monster;
   @Input() selected = false;
   @Input() power = 0;

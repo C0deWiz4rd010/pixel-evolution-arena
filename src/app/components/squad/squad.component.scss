@@ -192,6 +192,85 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
 }
+.reserve-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+.reserve-filters label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.reserve-filters input,
+.reserve-filters select {
+  min-height: 44px;
+  width: 100%;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.comparison-slots,
+.lineup-preview {
+  border: 1px solid var(--line);
+  padding: 0.65rem;
+  margin-block: 0.5rem;
+  min-inline-size: 0;
+}
+.comparison-slots,
+.comparison-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.comparison-slots button[aria-pressed='true'] {
+  border-color: var(--success);
+}
+.comparison-slots button,
+.comparison-actions button {
+  min-height: 44px;
+}
+.lineup-preview p,
+.lineup-preview dt {
+  color: var(--muted);
+}
+.lineup-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.lineup-preview th,
+.lineup-preview td {
+  padding: 0.35rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 35%, transparent);
+  text-align: start;
+}
+.lineup-preview td:last-child {
+  font-weight: 700;
+  color: var(--success);
+}
+.lineup-preview dl {
+  display: grid;
+  gap: 0.35rem;
+}
+.lineup-preview dd {
+  margin-inline-start: 0;
+}
+.lineup-status {
+  margin: 0;
+}
+.lineup-status:not(:empty) {
+  margin-block: 0.4rem;
+}
+@media (max-width: 520px) {
+  .reserve-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reserve-filters label:first-child {
+    grid-column: 1 / -1;
+  }
+}
 .reserve-card {
   display: grid;
   grid-template-columns: 58px minmax(0, 1fr);

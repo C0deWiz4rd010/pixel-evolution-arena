@@ -44,6 +44,7 @@
 
     <div class="detail-actions">
       <button type="button" class="primary-action" [disabled]="v.addToSquadReason !== null" (click)="game.squadOps.addToSquad(v.monster.id)">Add to Squad</button>
+      @if (studio.canCustomize(v.monster.id)) { <button type="button" (click)="openStudio(v.monster.id)">{{ 'editCreature' | studioText }}</button> }
       @if (v.addToSquadReason; as reason) { <p class="action-note">{{ reason }}</p> }
     </div>
 
@@ -58,7 +59,7 @@
           <article class="target-card" [class.ready]="entry.ready" [class.unlocked]="entry.target.unlocked">
             <div class="target-head">
               <span class="target-icon sprite-node" [class.silhouette]="!entry.revealed" aria-hidden="true">
-                @if (entry.target.spriteUrl) { <img class="creature-sprite target" [src]="still(entry.target.spriteUrl)" alt="" /> }
+                @if (entry.target.spriteUrl) { <img class="creature-sprite target" [src]="still(entry.target)" alt="" /> }
               </span>
               <div class="target-copy"><strong>{{ entry.target.name }}</strong><span>{{ entry.target.stage }} · {{ entry.powerDeltaLabel }}</span></div>
             </div>

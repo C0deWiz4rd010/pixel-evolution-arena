@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { MonsterStage } from '../../models/monster.model';
-import { heroSprite, stillSprite } from '../../rules/sprite.rules';
 import { stageClass, stageGlyph } from '../../rules/stage.rules';
-import { GameStore } from '../../services/game-store.service';
+import { CreatureArtService, isPixelSprite } from '../../services/creature-art.service';
 
 export type CreaturePortraitSize = 'micro' | 'compact' | 'card' | 'hero' | 'battle';
 
@@ -13,7 +12,7 @@ const ANIMATED_SIZES: ReadonlySet<CreaturePortraitSize> = new Set(['hero', 'batt
   selector: 'app-creature-portrait',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (resolvedSrc()) { <img [src]="resolvedSrc()" [alt]="decorative() ? '' : name()" [class.silhouette]="silhouette()" loading="lazy" decoding="async" /> } @else { <span aria-hidden="true">?</span> }`,
+  template: `@if (resolvedSrc(); as url) { <img [src]="url" [alt]="decorative() ? '' : name()" [class.silhouette]="silhouette()" [class.pixel-sprite]="pixelSprite(url)" loading="lazy" decoding="async" /> } @else { <span aria-hidden="true">?</span> }`,
   styleUrl: './creature-portrait.component.scss',
   host: {
     '[class]': "'portrait size-' + size() + ' stage-' + stageClassName()",
@@ -22,8 +21,9 @@ const ANIMATED_SIZES: ReadonlySet<CreaturePortraitSize> = new Set(['hero', 'batt
   },
 })
 export class CreaturePortraitComponent {
-  private readonly store = inject(GameStore);
+  private readonly art = inject(CreatureArtService);
 
+  readonly monsterId = input<string>();
   readonly src = input<string | undefined>();
   readonly name = input('');
   readonly stage = input<MonsterStage>('Rookie');
@@ -34,8 +34,9 @@ export class CreaturePortraitComponent {
 
   /** Shown as a corner mark in colorblind mode so stage never relies on color alone. */
   readonly glyph = computed(() => stageGlyph(this.stage()));
+  readonly pixelSprite = isPixelSprite;
   readonly stageClassName = computed(() => stageClass(this.stage()));
   readonly resolvedSrc = computed(() =>
-    ANIMATED_SIZES.has(this.size()) ? heroSprite(this.src(), this.store.motionReduced()) : stillSprite(this.src()),
+    this.art.resolve(this.monsterId(), this.src(), ANIMATED_SIZES.has(this.size()) ? 'hero' : 'still'),
   );
 }

@@ -76,7 +76,7 @@
           <div><span>Your Squad</span><strong>{{ game.teamPower() }} PW</strong></div>
           <div class="unit-strip">
             @for (monster of game.squad(); track monster.id) {
-              <article><app-creature-portrait [src]="monster.spriteUrl" [name]="monster.name" [stage]="monster.stage" size="micro" /><small>{{ monster.name }}</small></article>
+              <article><app-creature-portrait [monsterId]="monster.id" [src]="monster.spriteUrl" [name]="monster.name" [stage]="monster.stage" size="micro" /><small>{{ monster.name }}</small></article>
             } @empty { <p>No squad loaded.</p> }
           </div>
         </section>

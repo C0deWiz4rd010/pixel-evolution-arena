@@ -23,6 +23,7 @@ import { EnemyMonster } from '../../models/battle.model';
 import { Monster } from '../../models/monster.model';
 import { AudioService } from '../../services/audio.service';
 import { BattleAnimationService } from '../../services/battle-animation.service';
+import { CreatureArtService, isPixelSprite } from '../../services/creature-art.service';
 import { GameStateService } from '../../services/game-state.service';
 import { PixiTickerGovernor } from '../shared/pixi-ticker-governor';
 
@@ -118,6 +119,7 @@ export class PixiBattleStageComponent {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly game = inject(GameStateService);
+  private readonly art = inject(CreatureArtService);
   private readonly anim = inject(BattleAnimationService);
   private readonly audio = inject(AudioService);
 
@@ -187,7 +189,7 @@ export class PixiBattleStageComponent {
       const squad = this.game.squad();
       const enemies = this.game.enemies;
       // Rebuild only when the line-up identity changes (cheap signature).
-      const signature = `${squad.map((m) => m.id).join(',')}|${enemies.map((e) => e.id ?? e.name).join(',')}`;
+      const signature = this.getRosterSignature(squad, enemies);
       if (this.app && signature !== this.rosterSignature) {
         this.rosterSignature = signature;
         this.buildRoster(squad, enemies);
@@ -312,10 +314,7 @@ export class PixiBattleStageComponent {
       this.root.addChild(this.banner);
 
       this.buildRoster(this.game.squad(), this.game.enemies);
-      this.rosterSignature = `${this.game
-        .squad()
-        .map((m) => m.id)
-        .join(',')}|${this.game.enemies.map((e) => e.id ?? e.name).join(',')}`;
+      this.rosterSignature = this.getRosterSignature(this.game.squad(), this.game.enemies);
 
       this.observeResize(hostEl);
 
@@ -386,6 +385,10 @@ export class PixiBattleStageComponent {
       .fill({ color: 0x3a0c1c, alpha: 0.5 });
   }
 
+  private getRosterSignature(squad: Monster[], enemies: EnemyMonster[]): string {
+    return `${squad.map((monster) => this.art.appearanceKey(monster.id)).join(',')}|${enemies.map((enemy) => enemy.id ?? enemy.name).join(',')}`;
+  }
+
   private buildRoster(squad: Monster[], enemies: EnemyMonster[]): void {
     const pixi = this.pixi;
     if (!pixi || !this.root) {
@@ -397,7 +400,8 @@ export class PixiBattleStageComponent {
     this.units.length = 0;
 
     squad.slice(0, 3).forEach((monster, index) => {
-      this.units.push(this.createUnit('player', monster.id, monster.name, monster.icon, monster.spriteUrl, index, monster.prismatic === true));
+      const art = this.art.resolve(monster.id, monster.spriteUrl, 'still');
+      this.units.push(this.createUnit('player', monster.id, monster.name, monster.icon, art, index, monster.prismatic === true, monster.spriteUrl));
     });
     enemies.slice(0, 3).forEach((enemy, index) => {
       this.units.push(this.createUnit('enemy', enemy.id ?? enemy.name, enemy.name, enemy.icon, enemy.spriteUrl, index, false));
@@ -416,6 +420,7 @@ export class PixiBattleStageComponent {
     spriteUrl: string | undefined,
     index: number,
     prismatic: boolean,
+    fallback?: string,
   ): StageUnit {
     const pixi = this.pixi!;
     const container = new pixi.Container();
@@ -450,7 +455,7 @@ export class PixiBattleStageComponent {
     };
 
     if (spriteUrl) {
-      void this.attachSprite(unit, spriteUrl, side);
+      void this.attachSprite(unit, spriteUrl, side, fallback);
     } else {
       const placeholder = new pixi.Text({
         text: icon || name.slice(0, 2),
@@ -466,7 +471,7 @@ export class PixiBattleStageComponent {
     return unit;
   }
 
-  private async attachSprite(unit: StageUnit, url: string, side: StageSide): Promise<void> {
+  private async attachSprite(unit: StageUnit, url: string, side: StageSide, fallback?: string): Promise<void> {
     const pixi = this.pixi;
     if (!pixi) {
       return;
@@ -475,6 +480,7 @@ export class PixiBattleStageComponent {
       let texture = this.textureCache.get(url) ?? null;
       if (!texture) {
         texture = (await pixi.Assets.load(url)) as PixiTexture;
+        if (isPixelSprite(url)) texture.source.scaleMode = 'nearest';
         this.textureCache.set(url, texture);
       }
       // Component or unit may have gone away during the async load.
@@ -491,8 +497,11 @@ export class PixiBattleStageComponent {
       }
       unit.container.addChildAt(sprite, 0);
       unit.sprite = sprite;
+      if (this.reducedMotion()) this.renderStaticFrame();
     } catch {
-      // Keep the unit without a sprite; placeholder/HP bar still render.
+      if (fallback && url !== fallback && !unit.container.destroyed) {
+        await this.attachSprite(unit, fallback, side);
+      }
     }
   }
 

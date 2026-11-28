@@ -1,0 +1,57 @@
+<section class="hud-panel studio">
+  <header>
+    <h2>{{ 'studio' | studioText }}</h2>
+    <p>{{ 'appearanceOnly' | studioText }}</p>
+  </header>
+  @if (active(); as creature) {
+    <div class="studio-grid">
+      <section class="studio-art" [attr.aria-label]="'chooseCreature' | studioText">
+        <div class="portrait-bay">
+          <img [src]="preview()" [alt]="creature.name" width="192" height="192" />
+          <div><strong>{{ creature.name }}</strong><small>{{ creature.stage | studioText }} · {{ creature.type | studioText }}</small></div>
+        </div>
+        <div class="studio-roster">
+          @for (member of roster(); track member.id) {
+            <button type="button" [attr.aria-pressed]="member.id === creature.id" (click)="pick(member.id)">
+              <app-creature-portrait [monsterId]="member.id" [src]="member.spriteUrl" [stage]="member.stage" [decorative]="true" size="compact" />
+              <span>{{ member.name }}</span>
+            </button>
+          }
+        </div>
+      </section>
+      <div class="studio-controls">
+        <fieldset>
+          <legend>{{ 'palette' | studioText }}</legend>
+          @for (option of palettes(); track option.key) {
+            <button type="button" [attr.aria-pressed]="design().palette === option.key" (click)="update('palette', option.key)">
+              <span class="swatches" aria-hidden="true">@for (color of option.colors; track $index) { <i [style.background-color]="color"></i> }</span>
+              {{ option.key | studioText }}
+            </button>
+          }
+        </fieldset>
+        @for (part of parts; track part.slot) {
+          <fieldset>
+            <legend>{{ part.slot | studioText }}</legend>
+            <button type="button" [attr.aria-pressed]="design()[part.slot] === null" (click)="update(part.slot, null)">{{ 'none' | studioText }}</button>
+            @for (key of part.keys; track key; let index = $index) {
+              @if (index < 2 || studio.rewards().has(key)) {
+                <button type="button" [attr.aria-pressed]="design()[part.slot] === key" (click)="update(part.slot, key)">{{ key | studioText }}</button>
+              }
+            }
+          </fieldset>
+        }
+        <div class="studio-actions">
+          <button type="button" class="primary" [disabled]="!dirty()" (click)="apply()">{{ 'apply' | studioText }}</button>
+          <button type="button" [disabled]="!dirty()" (click)="cancel()">{{ 'discard' | studioText }}</button>
+          <button type="button" [disabled]="!customized() && !dirty()" (click)="restore()">{{ 'restore' | studioText }}</button>
+        </div>
+        <p class="studio-status" role="status">{{ status() | studioText }}</p>
+        @if (studio.rewards().size < trainingRewards.length) {
+          <button type="button" (click)="game.requestTab('Training')">{{ 'browseTraining' | studioText }}</button>
+        }
+      </div>
+    </div>
+  } @else {
+    <p>{{ 'noStudioForms' | studioText }}</p>
+  }
+</section>

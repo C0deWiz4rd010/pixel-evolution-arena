@@ -18,10 +18,15 @@
           <article class="squad-slot stage-{{ stageClassOf(monster.stage) }}" [class.selected]="game.player().selectedMonsterId === monster.id">
             <div class="slot-role"><span>Slot {{ slot.index + 1 }}</span><strong>{{ slot.role.label }}</strong></div>
             <button type="button" class="squad-portrait" (click)="game.squadOps.selectMonster(monster.id)" [attr.aria-label]="'Inspect ' + monster.name">
-              <app-creature-portrait [src]="monster.spriteUrl" [name]="monster.name" [stage]="monster.stage" size="hero" />
+              <app-creature-portrait [monsterId]="monster.id" [src]="monster.spriteUrl" [name]="monster.name" [stage]="monster.stage" size="hero" />
             </button>
             <div class="slot-copy"><span>{{ monster.stage }} · {{ monster.type }}</span><h3>{{ monster.name }}</h3><small>LV {{ monster.level }} · {{ power(monster) }} PW</small></div>
-            <div class="slot-actions"><button type="button" (click)="game.squadOps.selectMonster(monster.id)">Inspect</button><button type="button" class="danger" (click)="game.squadOps.removeFromSquad(monster.id)">Remove</button></div>
+            <div class="slot-actions">
+              <button type="button" (click)="game.squadOps.selectMonster(monster.id)">Inspect</button>
+              <button type="button" class="danger" (click)="game.squadOps.removeFromSquad(monster.id)">Remove</button>
+              <button type="button" [disabled]="slot.index === 0" (click)="game.squadOps.moveSquadMember(monster.id, -1)" [attr.aria-label]="('moveEarlier' | studioText) + ' · ' + monster.name">{{ 'moveEarlier' | studioText }}</button>
+              <button type="button" [disabled]="slot.index === slotsFilled() - 1" (click)="game.squadOps.moveSquadMember(monster.id, 1)" [attr.aria-label]="('moveLater' | studioText) + ' · ' + monster.name">{{ 'moveLater' | studioText }}</button>
+            </div>
           </article>
         } @else {
           <article class="squad-slot empty">
@@ -36,14 +41,64 @@
 
   <section class="reserve-section" aria-label="Unlocked reserve monsters">
     <div class="section-title"><div><span>Reserves</span><h3>Available Creatures</h3></div><small>{{ candidates().length }} outside squad</small></div>
-    <div class="reserve-list">
-      @for (reserve of reserveViews(); track reserve.monster.id) {
-        <button type="button" class="reserve-card stage-{{ reserve.stageClass }}" [class.recommended]="recommendedCandidateId() === reserve.monster.id" [class.swap-ready]="reserve.canSwap" [disabled]="reserve.disabled" (click)="addOrSwapCandidate(reserve.monster)">
-          <app-creature-portrait [src]="reserve.monster.spriteUrl" [name]="reserve.monster.name" [stage]="reserve.monster.stage" size="compact" [decorative]="true" />
-          <span><strong>{{ reserve.monster.name }}</strong><small>{{ reserve.monster.type }} · {{ reserve.power }} PW</small></span>
-          <em>{{ reserve.actionLabel }}</em>
+    <div class="reserve-filters">
+      <label>{{ 'searchReserves' | studioText }}<input #reserveSearchField type="search" [value]="reserveSearch()" (input)="reserveSearch.set($any($event.target).value)" /></label>
+      <label><span id="reserve-type-label">{{ 'filterType' | studioText }}</span>
+        <select aria-labelledby="reserve-type-label" [value]="reserveType()" (change)="reserveType.set($any($event.target).value)">
+          <option value="">{{ 'all' | studioText }}</option>
+          @for (type of game.types; track type) { <option [value]="type">{{ type | studioText }}</option> }
+        </select>
+      </label>
+      <label><span id="reserve-stage-label">{{ 'filterStage' | studioText }}</span>
+        <select aria-labelledby="reserve-stage-label" [value]="reserveStage()" (change)="reserveStage.set($any($event.target).value)">
+          <option value="">{{ 'all' | studioText }}</option>
+          @for (stage of game.stages; track stage) { <option [value]="stage">{{ stage | studioText }}</option> }
+        </select>
+      </label>
+    </div>
+
+    <fieldset class="comparison-slots">
+      <legend>{{ 'targetSlot' | studioText }}</legend>
+      @for (slot of comparableSlots(); track slot.index) {
+        <button type="button" [attr.aria-pressed]="targetSlot() === slot.index" (click)="selectSlot(slot.index)">
+          {{ 'slot' | studioText }} {{ slot.index + 1 }} · {{ slot.monster?.name ?? ('emptySlot' | studioText) }}
         </button>
-      } @empty { <p class="empty-note">Unlock another creature in Evolve to expand your reserves.</p> }
+      }
+    </fieldset>
+
+    @if (comparison(); as preview) {
+      <section class="lineup-preview" aria-labelledby="lineup-heading">
+        <h3 id="lineup-heading" #comparisonHeading tabindex="-1">{{ 'swapPreview' | studioText }}</h3>
+        <p>{{ activeFormation().name }} · {{ 'slot' | studioText }} {{ targetSlot() + 1 }} · {{ preview.occupant?.name ?? ('emptySlot' | studioText) }} → {{ preview.candidate.name }}</p>
+        <table>
+          <thead><tr><td></td><th scope="col">{{ 'current' | studioText }}</th><th scope="col">{{ 'proposed' | studioText }}</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">{{ 'teamPower' | studioText }}</th><td>{{ preview.current.teamPower }}</td><td>{{ preview.proposed.teamPower }}</td></tr>
+            <tr><th scope="row">{{ 'scaledEnemy' | studioText }}</th><td>{{ preview.current.enemyPower }}</td><td>{{ preview.proposed.enemyPower }}</td></tr>
+            <tr><th scope="row">{{ 'chance' | studioText }}</th><td>{{ preview.current.outlook.winChancePercent }}%</td><td>{{ preview.proposed.outlook.winChancePercent }}%</td></tr>
+            <tr><th scope="row">{{ 'lanes' | studioText }}</th><td>{{ preview.current.pressure.strongCount }}</td><td>{{ preview.proposed.pressure.strongCount }}</td></tr>
+            <tr><th scope="row">{{ 'risks' | studioText }}</th><td>{{ preview.current.pressure.riskCount }}</td><td>{{ preview.proposed.pressure.riskCount }}</td></tr>
+          </tbody>
+        </table>
+        <dl>
+          <div><dt>{{ 'synergyGain' | studioText }}</dt><dd>@for (synergy of preview.gains; track synergy.id; let last = $last) { {{ synergy.id | studioText }}@if (!last) {, } } @empty { — }</dd></div>
+          <div><dt>{{ 'synergyLoss' | studioText }}</dt><dd>@for (synergy of preview.losses; track synergy.id; let last = $last) { {{ synergy.id | studioText }}@if (!last) {, } } @empty { — }</dd></div>
+        </dl>
+        <div class="comparison-actions">
+          <button type="button" class="primary" (click)="confirmLineup()">{{ 'confirmLineup' | studioText }}</button>
+          <button type="button" (click)="cancelComparison()">{{ 'clearPreview' | studioText }}</button>
+        </div>
+      </section>
+    }
+    <p class="lineup-status" role="status">{{ lineupStatus() | studioText }}</p>
+    <div class="reserve-list">
+      @for (monster of filteredCandidates(); track monster.id) {
+        <button type="button" class="reserve-card stage-{{ stageClassOf(monster.stage) }}" [class.recommended]="recommendedCandidateId() === monster.id" (click)="compareCandidate(monster)" [attr.aria-label]="('compare' | studioText) + ' · ' + monster.name">
+          <app-creature-portrait [monsterId]="monster.id" [src]="monster.spriteUrl" [stage]="monster.stage" size="compact" [decorative]="true" />
+          <span><strong>{{ monster.name }}</strong><small>{{ monster.type | studioText }} · {{ monster.stage | studioText }}</small></span>
+          <em>{{ 'compare' | studioText }}</em>
+        </button>
+      } @empty { <p class="empty-note">{{ 'optionsEmpty' | studioText }}</p> }
     </div>
   </section>
 

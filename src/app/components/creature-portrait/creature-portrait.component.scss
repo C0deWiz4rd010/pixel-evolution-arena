@@ -51,6 +51,10 @@ img {
   transform-origin: 50% 54%;
   image-rendering: auto;
 }
+img.pixel-sprite {
+  image-rendering: pixelated;
+  transform: scale(var(--portrait-scale, 1));
+}
 img.silhouette {
   filter: grayscale(1) brightness(0.16) contrast(1.45);
   opacity: 0.78;

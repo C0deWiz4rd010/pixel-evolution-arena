@@ -3,6 +3,7 @@ import { ArenaComponent } from './components/arena/arena.component';
 import { ArenaEffectsComponent } from './components/arena-effects/arena-effects.component';
 import { CampaignComponent } from './components/campaign/campaign.component';
 import { CollectionComponent } from './components/collection/collection.component';
+import { CreatureStudioComponent } from './components/creature-studio/creature-studio.component';
 import { EvolutionTreeComponent } from './components/evolution-tree/evolution-tree.component';
 import { ExpeditionComponent } from './components/expedition/expedition.component';
 import { ForgeComponent } from './components/forge/forge.component';
@@ -15,6 +16,8 @@ import { SettingsComponent } from './components/settings/settings.component';
 import { SquadComponent } from './components/squad/squad.component';
 import { PrimarySection, TabNavigationComponent } from './components/tab-navigation/tab-navigation.component';
 import { ToastStackComponent } from './components/toast-stack/toast-stack.component';
+import { TrainingRoomComponent } from './components/training-room/training-room.component';
+import { StudioTextPipe } from './i18n/studio-text.pipe';
 import { EvolutionRevealComponent } from './components/evolution-reveal/evolution-reveal.component';
 import { BattleAnimationService } from './services/battle-animation.service';
 import { GameSectionName, GameStateService } from './services/game-state.service';
@@ -22,9 +25,9 @@ import { GameSectionName, GameStateService } from './services/game-state.service
 const SECTION_ORDER: PrimarySection[] = ['Evolve', 'Squad', 'Battle', 'Explore', 'Archive'];
 const SECTION_VIEWS: Record<PrimarySection, readonly GameSectionName[]> = {
   Evolve: ['Evolution Tree'],
-  Squad: ['Squad', 'Forge'],
+  Squad: ['Squad', 'Forge', 'Studio'],
   Battle: ['Arena', 'Campaign'],
-  Explore: ['Expedition'],
+  Explore: ['Expedition', 'Training'],
   Archive: ['Collection', 'Research', 'Medals', 'Handbook'],
 };
 
@@ -53,6 +56,9 @@ const VIEW_LABELS: Partial<Record<GameSectionName, string>> = {
     ArenaComponent,
     ExpeditionComponent,
     CollectionComponent,
+    CreatureStudioComponent,
+    TrainingRoomComponent,
+    StudioTextPipe,
     CampaignComponent,
     MedalsComponent,
     HandbookComponent,

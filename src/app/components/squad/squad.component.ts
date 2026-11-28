@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { StudioTextPipe } from '../../i18n/studio-text.pipe';
 import { Monster, MonsterType } from '../../models/monster.model';
 import { stageClass } from '../../rules/stage.rules';
 import { GameStateService } from '../../services/game-state.service';
@@ -27,12 +28,15 @@ interface NextActionView {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-squad',
-  imports: [CreaturePortraitComponent],
+  imports: [CreaturePortraitComponent, StudioTextPipe],
   templateUrl: './squad.component.html',
   styleUrl: './squad.component.scss',
 })
 export class SquadComponent {
   readonly game = inject(GameStateService);
+  private readonly injector = inject(Injector);
+  private readonly comparisonHeading = viewChild<ElementRef<HTMLHeadingElement>>('comparisonHeading');
+  private readonly reserveSearchField = viewChild<ElementRef<HTMLInputElement>>('reserveSearchField');
   readonly squadTrainingDrill = this.game.squadTrainingDrill;
 
   readonly squadSlots = computed<SquadSlotView[]>(() => {
@@ -84,22 +88,44 @@ export class SquadComponent {
 
   readonly stageClassOf = stageClass;
 
-  /** First eight reserves with power, swap state and action copy resolved once per change. */
-  readonly reserveViews = computed(() =>
-    this.candidates()
-      .slice(0, 8)
-      .map((monster) => {
-        const canSwap = this.canSwapCandidate(monster);
-        return {
-          monster,
-          stageClass: stageClass(monster.stage),
-          power: this.power(monster),
-          canSwap,
-          disabled: this.slotsFilled() >= 3 && !canSwap,
-          actionLabel: this.candidateActionLabel(monster),
-        };
-      }),
-  );
+  readonly reserveSearch = signal('');
+  readonly reserveType = signal('');
+  readonly reserveStage = signal('');
+  readonly filteredCandidates = computed(() => {
+    const name = this.reserveSearch().trim().toLowerCase();
+    const type = this.reserveType();
+    const stage = this.reserveStage();
+    return this.candidates().filter((monster) =>
+      (!name || monster.name.toLowerCase().includes(name)) &&
+      (!type || monster.type === type) && (!stage || monster.stage === stage));
+  });
+
+  private readonly selectedSlot = signal<number | null>(null);
+  private readonly selectedReserve = signal<string | null>(null);
+  readonly lineupStatus = signal('');
+  readonly comparableSlots = computed(() => this.squadSlots().slice(0, Math.min(3, this.slotsFilled() + 1)));
+  readonly targetSlot = computed(() => {
+    const selected = this.selectedSlot();
+    if (selected !== null && selected < this.comparableSlots().length) return selected;
+    if (this.emptySlots() > 0) return this.slotsFilled();
+    return Math.max(0, this.game.squad().findIndex((monster) => monster.id === this.weakestMember()?.id));
+  });
+  readonly comparison = computed(() => {
+    const candidate = this.candidates().find((monster) => monster.id === this.selectedReserve());
+    if (!candidate) return null;
+    const slot = this.targetSlot();
+    const squad = this.game.squad();
+    const occupant = squad.at(slot) ?? null;
+    const proposedSquad = [...squad];
+    proposedSquad[slot] = candidate;
+    const current = this.game.arenaLineup();
+    const proposed = this.game.assessArenaLineup(proposedSquad);
+    return {
+      candidate, occupant, current, proposed,
+      gains: proposed.synergies.filter((entry) => !current.synergies.some((previous) => previous.id === entry.id)),
+      losses: current.synergies.filter((entry) => !proposed.synergies.some((next) => next.id === entry.id)),
+    };
+  });
 
   readonly recommendedCandidate = computed(() => this.candidates()[0] ?? null);
   readonly recommendedCandidateId = computed(() => this.recommendedCandidate()?.id ?? '');
@@ -144,7 +170,6 @@ export class SquadComponent {
   readonly nextAction = computed<NextActionView>(() => {
     const candidate = this.recommendedCandidate();
     const weakest = this.weakestMember();
-    const missingTypes = this.missingTypes();
 
     if (this.slotsFilled() === 0) {
       return candidate
@@ -178,22 +203,14 @@ export class SquadComponent {
       const gain = this.power(candidate) - this.power(weakest);
       return {
         title: 'Upgrade route found',
-        message: `Remove ${weakest.name}, then add ${candidate.name} for +${gain} PW.`,
+        message: `Compare ${candidate.name} with ${weakest.name}. The swap adds ${gain} PW before gear.`,
         tone: 'remove',
-      };
-    }
-
-    if (missingTypes.length > 0) {
-      return {
-        title: 'Coverage gap',
-        message: `No open slot. Evolve or unlock ${missingTypes[0]} coverage before the next rebuild.`,
-        tone: 'unlock',
       };
     }
 
     return {
       title: 'Squad ready',
-      message: 'All slots are online. Start arena battles for XP, coins, DNA, and item drops.',
+      message: 'Compare a reserve against the current opponent or deploy in the Arena.',
       tone: 'battle',
     };
   });
@@ -230,38 +247,35 @@ export class SquadComponent {
       return;
     }
 
-    this.addOrSwapCandidate(candidate);
+    this.selectSlot(this.slotsFilled());
+    this.compareCandidate(candidate);
   }
 
-  addOrSwapCandidate(candidate: Monster): void {
-    if (this.slotsFilled() < 3) {
-      this.game.squadOps.addToSquad(candidate.id);
-      return;
-    }
-
-    const weakest = this.weakestMember();
-    if (weakest && this.power(candidate) > this.power(weakest)) {
-      this.game.squadOps.replaceSquadMember(weakest.id, candidate.id);
-    }
+  selectSlot(slot: number): void {
+    this.selectedSlot.set(slot);
   }
 
-  canSwapCandidate(candidate: Monster): boolean {
-    const weakest = this.weakestMember();
-    return this.slotsFilled() >= 3 && Boolean(weakest && this.power(candidate) > this.power(weakest));
+  compareCandidate(candidate: Monster): void {
+    this.selectedReserve.set(candidate.id);
+    this.lineupStatus.set('');
+    afterNextRender(() => this.comparisonHeading()?.nativeElement.focus(), { injector: this.injector });
   }
 
-  candidateActionLabel(candidate: Monster): string {
-    if (this.slotsFilled() < 3) {
-      return this.candidateCue(candidate);
+  confirmLineup(): void {
+    const comparison = this.comparison();
+    if (!comparison) return;
+    if (comparison.occupant) {
+      this.game.squadOps.replaceSquadMember(comparison.occupant.id, comparison.candidate.id);
+    } else {
+      this.game.squadOps.addToSquad(comparison.candidate.id);
     }
+    this.cancelComparison();
+    this.lineupStatus.set('lineupApplied');
+  }
 
-    if (this.canSwapCandidate(candidate)) {
-      const weakest = this.weakestMember();
-      const gain = weakest ? this.power(candidate) - this.power(weakest) : 0;
-      return `Swap weakest +${gain} PW`;
-    }
-
-    return 'No power gain';
+  cancelComparison(): void {
+    this.selectedReserve.set(null);
+    afterNextRender(() => this.reserveSearchField()?.nativeElement.focus({ preventScroll: true }), { injector: this.injector });
   }
 
   autoBuildSquad(): void {

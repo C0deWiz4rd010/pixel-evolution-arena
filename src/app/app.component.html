@@ -21,7 +21,11 @@
     <nav class="secondary-nav" [attr.aria-label]="activeSection() + ' views'">
       @for (view of secondaryViews(); track view) {
         <button type="button" [class.active]="activeView() === view" [attr.aria-current]="activeView() === view ? 'page' : null" (click)="openView(view)">
-          {{ viewLabel(view) }}
+          @switch (view) {
+            @case ('Studio') { {{ 'studio' | studioText }} }
+            @case ('Training') { {{ 'training' | studioText }} }
+            @default { {{ viewLabel(view) }} }
+          }
         </button>
       }
       @if (activeView() === 'Settings') {
@@ -59,6 +63,11 @@
           <div class="view-loading">Loading loadout...</div>
         }
       }
+      @case ('Studio') {
+        @defer (on immediate) {
+          <app-creature-studio />
+        }
+      }
       @case ('Arena') {
         @defer (on immediate) {
           <app-arena />
@@ -71,6 +80,11 @@
           <app-expedition />
         } @placeholder {
           <div class="view-loading">Loading expedition...</div>
+        }
+      }
+      @case ('Training') {
+        @defer (on immediate) {
+          <app-training-room />
         }
       }
       @case ('Collection') {

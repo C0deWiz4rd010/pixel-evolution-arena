@@ -1,4 +1,4 @@
-import { stillSprite } from '../../rules/sprite.rules';
+import { CreatureArtService } from '../../services/creature-art.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Monster, MonsterRarity, MonsterStage, MonsterType } from '../../models/monster.model';
@@ -40,7 +40,8 @@ interface ChaseTarget {
 })
 export class CollectionComponent {
   /** Frozen sprite copy for list/grid rendering (see sprite.rules). */
-  readonly still = stillSprite;
+  private readonly art = inject(CreatureArtService);
+  readonly still = (monster: Monster) => this.art.resolve(monster.id, monster.spriteUrl, 'still');
   readonly game = inject(GameStateService);
 
   readonly statusOptions: StatusFilter[] = ['All', 'Unlocked', 'Locked'];

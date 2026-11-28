@@ -1,0 +1,103 @@
+<section class="hud-panel training">
+  <header><h2>{{ 'training' | studioText }}</h2><p>{{ 'trainingIntro' | studioText }}</p></header>
+  <div class="game-picker">
+    @for (id of games; track id) {
+      <button type="button" (click)="chooseGame(id)" [attr.aria-pressed]="activeGame() === id">{{ id | studioText }}</button>
+    }
+  </div>
+  <div class="training-grid">
+    <section class="board">
+      <h3>{{ activeGame() | studioText }}</h3>
+      <p>{{ (activeGame() === 'signal' ? 'signalIntro' : 'counterIntro') | studioText }}</p>
+      <div class="puzzle-picker">
+        @for (puzzle of puzzles(); track puzzle.id; let index = $index) {
+          <button type="button" [attr.aria-pressed]="activeIndex() === index" (click)="choosePuzzle(index)"
+            [attr.aria-label]="('puzzle' | studioText) + ' ' + (index + 1) + (studio.completed().includes(puzzle.id) ? ' · ' + ('solved' | studioText) : '')">
+            {{ index + 1 }} @if (studio.completed().includes(puzzle.id)) { <span aria-hidden="true">✓</span> }
+          </button>
+        }
+      </div>
+
+      @if (activeGame() === 'signal') {
+        <div class="sequence-panel">
+          @if (showingSequence()) {
+            <strong>{{ 'signalSource' | studioText }}</strong>
+            <ol class="sequence">
+              @for (index of signalPuzzle().sequence; track $index) {
+                <li><span aria-hidden="true">{{ glyphs[index].symbol }}</span><small>{{ glyphs[index].name | studioText }}</small></li>
+              }
+            </ol>
+          } @else {
+            <strong>{{ 'signalAttempt' | studioText }} ({{ attempt().length }}/{{ signalPuzzle().sequence.length }})</strong>
+            <ol class="sequence" aria-live="polite">
+              @for (glyph of signalPuzzle().sequence; track $index) {
+                @let entered = attempt()[$index];
+                <li>@if (entered !== undefined) { <span aria-hidden="true">{{ glyphs[entered].symbol }}</span><small>{{ glyphs[entered].name | studioText }}</small> } @else { <span aria-hidden="true">·</span> }</li>
+              }
+            </ol>
+          }
+        </div>
+        <div class="training-actions">
+          <button type="button" class="primary" (click)="toggleSequence()">{{ (showingSequence() ? 'turnStart' : 'replay') | studioText }}</button>
+          @if (!showingSequence()) {
+            <button type="button" [disabled]="!attempt().length" (click)="undoGlyph()">{{ 'undo' | studioText }}</button>
+            <button type="button" [disabled]="attempt().length !== signalPuzzle().sequence.length" (click)="checkSignal()">{{ 'check' | studioText }}</button>
+          }
+        </div>
+        @if (!showingSequence()) {
+          <div class="glyph-pad">
+            @for (glyph of glyphs; track glyph.name; let index = $index) {
+              <button type="button" [disabled]="attempt().length >= signalPuzzle().sequence.length" (click)="enterGlyph(index)">
+                <span aria-hidden="true">{{ glyph.symbol }}</span> {{ glyph.name | studioText }}
+              </button>
+            }
+          </div>
+        }
+      } @else {
+        <ul class="loan-roster">
+          @for (loan of loans(); track loan.id) {
+            <li>
+              <app-creature-portrait [monsterId]="loan.id" [src]="loan.spriteUrl" [stage]="loan.stage" [decorative]="true" size="micro" />
+              <strong>{{ loan.name }}</strong><small>{{ loan.type | studioText }}</small>
+            </li>
+          }
+        </ul>
+        <div class="counter-lanes">
+          @for (foe of counterPuzzle().foes; track $index; let lane = $index) {
+            <label>
+              <strong [id]="'opponent-' + lane">{{ 'opponent' | studioText }} {{ lane + 1 }} · {{ foe | studioText }}</strong>
+              <select [attr.aria-labelledby]="'opponent-' + lane" [value]="assignments()[lane]" (change)="chooseLoan(lane, $any($event.target).value)">
+                <option value="">{{ 'pickLoan' | studioText }}</option>
+                @for (loan of loans(); track loan.id) {
+                  <option [value]="loan.id" [disabled]="loanTaken(lane, loan.id)">{{ loan.name }} · {{ loan.type | studioText }}</option>
+                }
+              </select>
+              @if (checkedCounter()) {
+                <small [class.advantage]="matchups()[lane] === 1">{{ matchupLabel(matchups()[lane]) | studioText }}</small>
+              }
+            </label>
+          }
+        </div>
+        <div class="training-actions">
+          <button type="button" class="primary" [disabled]="assignments().includes('')" (click)="checkCounter()">{{ 'check' | studioText }}</button>
+        </div>
+      }
+      <div class="training-footer">
+        <button type="button" (click)="reset()">{{ 'resetPuzzle' | studioText }}</button>
+        <p role="status">{{ status() | studioText }} @if (earnedPart(); as part) { <strong>{{ 'newParts' | studioText }} · {{ part | studioText }}</strong> }</p>
+      </div>
+    </section>
+
+    <aside class="reward-rail">
+      <h3>{{ 'rewards' | studioText }}</h3>
+      <p>{{ count() }}/{{ puzzles().length }} {{ 'solved' | studioText }}</p>
+      <progress [value]="count()" [max]="puzzles().length" [attr.aria-label]="'solved' | studioText"></progress>
+      <ul>
+        @for (part of rewards(); track part.id) {
+          <li><strong>{{ part.id | studioText }}</strong><small>{{ studio.rewards().has(part.id) ? ('unlocked' | studioText) : part.after + ' · ' + ('needsPuzzles' | studioText) }}</small></li>
+        }
+      </ul>
+      <button type="button" (click)="game.requestTab('Studio')">{{ 'studio' | studioText }}</button>
+    </aside>
+  </div>
+</section>

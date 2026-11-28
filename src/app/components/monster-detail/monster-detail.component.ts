@@ -1,11 +1,13 @@
-import { heroSprite, stillSprite } from '../../rules/sprite.rules';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { StudioTextPipe } from '../../i18n/studio-text.pipe';
 import { Monster } from '../../models/monster.model';
 import { GameStateService } from '../../services/game-state.service';
 import { MonsterTrainingDrill } from '../../rules/training.rules';
 import { MASTERY_MOVE_THRESHOLD, SIGNATURE_GOAL } from '../../rules/battle-mastery.rules';
 import { RequirementStatus } from '../../rules/evolution.rules';
 import { stageClass } from '../../rules/stage.rules';
+import { CreatureArtService } from '../../services/creature-art.service';
+import { CreatureStudioStore } from '../../services/creature-studio.store';
 
 interface TrainingPlan {
   status: string;
@@ -45,12 +47,14 @@ interface MonsterDetailView {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-monster-detail',
+  imports: [StudioTextPipe],
   templateUrl: './monster-detail.component.html',
   styleUrl: './monster-detail.component.scss',
 })
 export class MonsterDetailComponent {
-  /** Frozen sprite copy for list/grid rendering (see sprite.rules). */
-  readonly still = stillSprite;
+  private readonly art = inject(CreatureArtService);
+  readonly studio = inject(CreatureStudioStore);
+  readonly still = (monster: Monster) => this.art.resolve(monster.id, monster.spriteUrl, 'still');
   readonly monster = input<Monster | null>(null);
   readonly familyUnlocked = input(0);
   readonly familyTotal = input(0);
@@ -81,7 +85,7 @@ export class MonsterDetailComponent {
     return {
       monster,
       stageClass: stageClass(monster.stage),
-      heroSrc: heroSprite(monster.spriteUrl, this.game.motionReduced()),
+      heroSrc: this.art.resolve(monster.id, monster.spriteUrl, 'hero'),
       revealed: monster.unlocked || revealLocked,
       xpPercent: monster.maxXp > 0 ? (monster.xp / monster.maxXp) * 100 : 0,
       mastery: monster.unlocked
@@ -104,6 +108,11 @@ export class MonsterDetailComponent {
 
   requirementMarker(met: boolean): string {
     return met ? 'OK' : 'MISS';
+  }
+
+  openStudio(id: string): void {
+    this.game.squadOps.selectMonster(id);
+    this.game.requestTab('Studio');
   }
 
   runTrainingDrill(monster: Monster, drill: MonsterTrainingDrill): void {
