@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { COUNTER_PUZZLES, SIGNAL_PUZZLES } from '../data/arcade.data';
 import { MONSTERS } from '../data/monsters.data';
-import { STUDIO_FORM_BY_ID } from '../data/creature-studio.data';
+import { FAMILY_BY_FORM } from '../data/studio-families.data';
 import { CreatureDesign } from '../models/creature-studio.model';
 import { availableTrainingParts, counterMatchups, normalizeDesign, sameDesign, signalMatches, STANDARD_DESIGN } from '../rules/creature-studio.rules';
 import { GameStore } from './game-store.service';
@@ -13,7 +13,7 @@ export class CreatureStudioStore {
   readonly rewards = computed(() => availableTrainingParts(this.completed()));
 
   canCustomize(id: string): boolean {
-    return STUDIO_FORM_BY_ID.has(id) && this.game.getMonsterById(id)?.unlocked === true;
+    return FAMILY_BY_FORM.has(id) && this.game.getMonsterById(id)?.unlocked === true;
   }
 
   design(id: string): CreatureDesign {
@@ -22,7 +22,7 @@ export class CreatureStudioStore {
 
   apply(id: string, draft: CreatureDesign): void {
     if (!this.canCustomize(id)) return;
-    const design = normalizeDesign(draft, this.rewards());
+    const design = normalizeDesign(id, draft, this.rewards());
     if (sameDesign(design, this.design(id))) return;
     this.game.player.update((player) => {
       const creatureDesigns = { ...player.creatureDesigns };

@@ -9,14 +9,21 @@ header p, small, .studio-status { color: var(--muted); }
   padding: 0.8rem;
   text-align: center;
   border: 1px solid var(--line);
-  background: radial-gradient(ellipse at 50% 64%, #123e50 0, transparent 66%), var(--panel);
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--studio-tint, #123e50) 42%, var(--panel)), var(--panel) 68%);
 }
 .portrait-bay img { display: block; width: min(192px, 100%); height: auto; image-rendering: pixelated; }
 .portrait-bay strong, .portrait-bay small { display: block; }
 .portrait-bay strong { font: 700 1.35rem var(--font-display); }
+.studio-family { color: var(--line-bright); font-size: 0.75rem; margin-block-start: 0.35rem; }
+.studio-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.35rem; margin-block-start: 0.5rem; }
+.studio-filters input,
+.studio-filters select { min-width: 0; width: 100%; min-height: 44px; padding-inline: 0.45rem; }
 .studio-roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 94px), 1fr)); gap: 0.35rem; margin-top: 0.5rem; }
+.studio-roster { max-height: 18rem; overflow-y: auto; }
+.studio-roster p { grid-column: 1 / -1; color: var(--muted); }
 .studio-roster button { display: grid; justify-items: center; min-width: 0; padding: 0.2rem; overflow-wrap: anywhere; }
 .studio-controls { display: grid; align-content: start; gap: 0.8rem; }
+.studio-controls .family-part { border-color: color-mix(in srgb, var(--line) 64%, var(--ui-edge)); }
 fieldset { display: flex; flex-wrap: wrap; gap: 0.4rem; min-inline-size: 0; margin: 0; padding: 0.65rem; border: 1px solid var(--line); }
 legend { padding-inline: 0.35rem; }
 button[aria-pressed='true'] { border-color: var(--success); box-shadow: inset 0 -2px var(--success); }

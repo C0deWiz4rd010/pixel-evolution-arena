@@ -326,7 +326,9 @@ describe('save state service', () => {
           M001: { palette: 'invalid', marking: 'signal-stars', accessory: 'counter-crown' },
           M002: { palette: 'alternate', marking: 'counter-charm', accessory: 'pin' },
           M003: { palette: 'original', marking: 'signal-glyph', accessory: null },
-          M016: { palette: 'alternate', marking: 'stripe', accessory: 'crest' },
+          M014: { palette: 'alternate', marking: 'tide-ripple', accessory: 'tide-fin' },
+          M016: { palette: 'alternate', marking: 'tide-ripple', accessory: 'cinder-plume' },
+          M999: { palette: 'alternate', marking: 'stripe', accessory: 'crest' },
         },
       },
       monsters: [],
@@ -337,6 +339,8 @@ describe('save state service', () => {
     expect(snapshot?.player.creatureDesigns).toEqual({
       M001: { palette: 'original', marking: 'signal-stars', accessory: null },
       M002: { palette: 'alternate', marking: null, accessory: 'pin' },
+      M014: { palette: 'alternate', marking: 'tide-ripple', accessory: 'tide-fin' },
+      M016: { palette: 'alternate', marking: null, accessory: 'cinder-plume' },
     });
   });
 

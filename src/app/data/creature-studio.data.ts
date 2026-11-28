@@ -1,3 +1,5 @@
+import { STUDIO_FAMILIES } from './studio-families.data';
+
 export type PixelPoint = readonly [x: number, y: number];
 export type PixelShape = readonly [swatch: number, ...outline: number[]];
 
@@ -11,24 +13,12 @@ export interface StudioForm {
 
 // Swatches are outline, shadow, body, light, highlight, and accent. Shapes are
 // painted back to front. Opposite rectangle corners need only two points.
-const water = [
-  ['#0c253a', '#174767', '#267da1', '#44c3cf', '#c6ffef', '#ffb477'],
-  ['#211937', '#4b305c', '#7862b9', '#aba6ee', '#fff1d2', '#ff886b'],
-] as const;
-const nature = [
-  ['#182a2b', '#365d49', '#62905c', '#a5c86a', '#e6f6b3', '#efab72'],
-  ['#2c2029', '#673d54', '#b86366', '#e99569', '#ffe3af', '#a2dc85'],
-] as const;
-const fire = [
-  ['#34202b', '#743640', '#bd5147', '#f18852', '#ffe09a', '#fff4cb'],
-  ['#322238', '#62406b', '#ad558d', '#f188b2', '#ffded3', '#ffd668'],
-] as const;
-const dark = [
-  ['#1a1734', '#40365d', '#6c5c99', '#ab8dc6', '#ede2f5', '#a3f5d0'],
-  ['#17283a', '#255267', '#388bb1', '#61d1d9', '#c6f6ee', '#ffcaa6'],
-] as const;
+const water = STUDIO_FAMILIES.tideglass.palettes;
+const nature = STUDIO_FAMILIES.briar.palettes;
+const fire = STUDIO_FAMILIES.cinder.palettes;
+const dark = STUDIO_FAMILIES.eclipse.palettes;
 
-export const STUDIO_FORMS: readonly StudioForm[] = [
+export const STARTER_STUDIO_FORMS: readonly StudioForm[] = [
   {
     id: 'M001', palettes: water, marking: [23, 36], accessory: [29, 15],
     shapes: [
@@ -135,8 +125,4 @@ export const STUDIO_FORMS: readonly StudioForm[] = [
   },
 ];
 
-export const STUDIO_FORM_BY_ID = new Map(STUDIO_FORMS.map((form) => [form.id, form]));
-
-export const STUDIO_PALETTES = ['original', 'alternate'] as const;
-export const STUDIO_MARKINGS = ['freckles', 'stripe', 'signal-stars', 'signal-glyph'] as const;
-export const STUDIO_ACCESSORIES = ['pin', 'crest', 'counter-charm', 'counter-crown'] as const;
+export const STARTER_STUDIO_FORM_BY_ID = new Map(STARTER_STUDIO_FORMS.map((form) => [form.id, form]));

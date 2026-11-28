@@ -79,6 +79,42 @@ test('slot preview holds changes until confirmed and agrees with the arena forec
   await expect(page.locator('.squad-slot').nth(1)).toContainText('Emberling');
 });
 
+test('a newly evolved form can save its own family parts and use them in combat', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openGame(page);
+  await page.getByRole('button', { name: 'Evolve Splashfang' }).first().click();
+  const detail = page.locator('aside.detail-panel');
+  await expect(detail.getByRole('heading', { name: 'Splashfang' })).toBeVisible();
+  await detail.getByRole('button', { name: 'Add to Squad', exact: true }).click();
+  await detail.getByRole('button', { name: 'Customize', exact: true }).click();
+
+  const studio = page.locator('app-creature-studio');
+  const portrait = studio.locator('.portrait-bay img');
+  await expect(portrait).toHaveAttribute('src', /^data:image\/png/);
+  await expect(studio.locator('.studio-family')).toHaveText('Tideglass');
+  await studio.getByRole('combobox', { name: 'Filter by family' }).selectOption('tideglass');
+  await studio.getByRole('searchbox', { name: 'Find a creature' }).fill('splash');
+  await expect(studio.locator('.studio-roster button')).toHaveCount(1);
+
+  const oldSprite = (await portrait.getAttribute('src'))!;
+  await studio.getByRole('button', { name: 'Tide ripple', exact: true }).click();
+  await studio.getByRole('button', { name: 'Coral fin', exact: true }).click();
+  await studio.getByRole('button', { name: 'Apply design' }).click();
+  await expect(portrait).not.toHaveAttribute('src', oldSprite);
+  const customSprite = (await portrait.getAttribute('src'))!;
+  await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').player?.creatureDesigns?.M014, SAVE_KEY))
+    .toEqual({ palette: 'original', marking: 'tide-ripple', accessory: 'tide-fin' });
+
+  await page.reload();
+  await openArea(page, 'Battle');
+  await expect(page.getByRole('region', { name: 'Your squad formation' }).getByAltText('Splashfang')).toHaveAttribute('src', customSprite);
+  await openArea(page, 'Squad', 'Creature Studio');
+  await studio.getByRole('button', { name: 'Emberling', exact: true }).click();
+  await expect(studio.getByRole('button', { name: 'Flame plume', exact: true })).toBeVisible();
+  await expect(studio.getByRole('button', { name: 'Coral fin', exact: true })).toHaveCount(0);
+});
+
 for (const interaction of ['keyboard', 'touch'] as const) {
   const touch = interaction === 'touch';
   test.describe(interaction, () => {

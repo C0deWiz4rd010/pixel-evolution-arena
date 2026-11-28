@@ -17,12 +17,12 @@
         @if (slot.monster; as monster) {
           <article class="squad-slot stage-{{ stageClassOf(monster.stage) }}" [class.selected]="game.player().selectedMonsterId === monster.id">
             <div class="slot-role"><span>Slot {{ slot.index + 1 }}</span><strong>{{ slot.role.label }}</strong></div>
-            <button type="button" class="squad-portrait" (click)="game.squadOps.selectMonster(monster.id)" [attr.aria-label]="'Inspect ' + monster.name">
+            <button type="button" class="squad-portrait" (click)="inspect(monster.id)" [attr.aria-label]="'Inspect ' + monster.name">
               <app-creature-portrait [monsterId]="monster.id" [src]="monster.spriteUrl" [name]="monster.name" [stage]="monster.stage" size="hero" />
             </button>
             <div class="slot-copy"><span>{{ monster.stage }} · {{ monster.type }}</span><h3>{{ monster.name }}</h3><small>LV {{ monster.level }} · {{ power(monster) }} PW</small></div>
             <div class="slot-actions">
-              <button type="button" (click)="game.squadOps.selectMonster(monster.id)">Inspect</button>
+              <button type="button" (click)="inspect(monster.id)">Inspect</button>
               <button type="button" class="danger" (click)="game.squadOps.removeFromSquad(monster.id)">Remove</button>
               <button type="button" [disabled]="slot.index === 0" (click)="game.squadOps.moveSquadMember(monster.id, -1)" [attr.aria-label]="('moveEarlier' | studioText) + ' · ' + monster.name">↑</button>
               <button type="button" [disabled]="slot.index === slotsFilled() - 1" (click)="game.squadOps.moveSquadMember(monster.id, 1)" [attr.aria-label]="('moveLater' | studioText) + ' · ' + monster.name">↓</button>

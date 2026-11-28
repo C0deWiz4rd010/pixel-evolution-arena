@@ -1,5 +1,5 @@
 import { COUNTER_PUZZLES, SIGNAL_PUZZLES } from '../data/arcade.data';
-import { STUDIO_ACCESSORIES, STUDIO_FORM_BY_ID, STUDIO_MARKINGS, STUDIO_PALETTES } from '../data/creature-studio.data';
+import { FAMILY_BY_FORM, getStudioFamily, STUDIO_ACCESSORIES, STUDIO_MARKINGS, STUDIO_PALETTES } from '../data/studio-families.data';
 import { CreatureDesign, TrainingGame } from '../models/creature-studio.model';
 import { MonsterType } from '../models/monster.model';
 import { getTypeMatchupValue } from './type-matchup.rules';
@@ -38,13 +38,14 @@ export function sameDesign(left: CreatureDesign, right: CreatureDesign): boolean
   return left.palette === right.palette && left.marking === right.marking && left.accessory === right.accessory;
 }
 
-export function normalizeDesign(value: unknown, rewards: ReadonlySet<string>): CreatureDesign {
+export function normalizeDesign(formId: string, value: unknown, rewards: ReadonlySet<string>): CreatureDesign {
   if (!value || typeof value !== 'object') return { ...STANDARD_DESIGN };
+  const family = getStudioFamily(formId);
   const { palette, marking, accessory } = value as Partial<CreatureDesign>;
   return {
     palette: allowedPart(palette, STUDIO_PALETTES, rewards) ?? STANDARD_DESIGN.palette,
-    marking: allowedPart(marking, STUDIO_MARKINGS, rewards),
-    accessory: allowedPart(accessory, STUDIO_ACCESSORIES, rewards),
+    marking: family && marking === family.marking.id ? family.marking.id : allowedPart(marking, STUDIO_MARKINGS, rewards),
+    accessory: family && accessory === family.accessory.id ? family.accessory.id : allowedPart(accessory, STUDIO_ACCESSORIES, rewards),
   };
 }
 
@@ -58,8 +59,8 @@ export function sanitizeDesigns(value: unknown, completed: readonly string[]): R
   const rewards = availableTrainingParts(completed);
   const result: Record<string, CreatureDesign> = {};
   for (const [id, entry] of Object.entries(value)) {
-    if (!STUDIO_FORM_BY_ID.has(id)) continue;
-    const design = normalizeDesign(entry, rewards);
+    if (!FAMILY_BY_FORM.has(id)) continue;
+    const design = normalizeDesign(id, entry, rewards);
     if (!sameDesign(design, STANDARD_DESIGN)) result[id] = design;
   }
   return result;

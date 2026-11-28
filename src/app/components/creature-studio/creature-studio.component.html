@@ -6,17 +6,25 @@
   @if (active(); as creature) {
     <div class="studio-grid">
       <section class="studio-art" [attr.aria-label]="'chooseCreature' | studioText">
-        <div class="portrait-bay">
+        <div class="portrait-bay" [style.--studio-tint]="palettes()[design().palette === 'alternate' ? 1 : 0].colors[0]">
           <img [src]="preview()" [alt]="creature.name" width="192" height="192" />
           <div><strong>{{ creature.name }}</strong><small>{{ creature.stage | studioText }} · {{ creature.type | studioText }}</small></div>
+          @if (family(); as lineage) { <span class="studio-family">{{ lineage.name[languageIndex()] }}</span> }
+        </div>
+        <div class="studio-filters">
+          <select [attr.aria-label]="'filterFamily' | studioText" [value]="familyFilter()" (change)="familyFilter.set($any($event.target).value)">
+            <option value="">{{ 'allFamilies' | studioText }}</option>
+            @for (family of familyOptions(); track family.id) { <option [value]="family.id">{{ family.label }}</option> }
+          </select>
+          <input type="search" [attr.aria-label]="'searchCreatures' | studioText" [placeholder]="'searchCreatures' | studioText" [value]="nameFilter()" (input)="nameFilter.set($any($event.target).value)" />
         </div>
         <div class="studio-roster">
-          @for (member of roster(); track member.id) {
+          @for (member of visibleRoster(); track member.id) {
             <button type="button" [attr.aria-pressed]="member.id === creature.id" (click)="pick(member.id)">
               <app-creature-portrait [monsterId]="member.id" [src]="member.spriteUrl" [stage]="member.stage" [decorative]="true" size="compact" />
               <span>{{ member.name }}</span>
             </button>
-          }
+          } @empty { <p>{{ 'noMatchingCreatures' | studioText }}</p> }
         </div>
       </section>
       <div class="studio-controls">
@@ -29,7 +37,7 @@
             </button>
           }
         </fieldset>
-        @for (part of parts; track part.slot) {
+        @for (part of parts(); track part.slot) {
           <fieldset>
             <legend>{{ part.slot | studioText }}</legend>
             <button type="button" [attr.aria-pressed]="design()[part.slot] === null" (click)="update(part.slot, null)">{{ 'none' | studioText }}</button>
@@ -37,6 +45,9 @@
               @if (index < 2 || studio.rewards().has(key)) {
                 <button type="button" [attr.aria-pressed]="design()[part.slot] === key" (click)="update(part.slot, key)">{{ key | studioText }}</button>
               }
+            }
+            @if (part.familyPart; as module) {
+              <button type="button" class="family-part" [attr.aria-pressed]="design()[part.slot] === module.id" (click)="update(part.slot, module.id)">{{ module.name[languageIndex()] }}</button>
             }
           </fieldset>
         }

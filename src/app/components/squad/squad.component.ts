@@ -219,6 +219,11 @@ export class SquadComponent {
     return this.nextAction().message;
   }
 
+  inspect(id: string): void {
+    this.game.squadOps.selectMonster(id);
+    this.game.requestTab('Evolution Tree');
+  }
+
   typeCount(type: MonsterType): number {
     return this.game.squad().filter((monster) => monster.type === type).length;
   }

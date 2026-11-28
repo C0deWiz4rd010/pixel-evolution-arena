@@ -5,6 +5,7 @@ import { Monster, MonsterRarity, MonsterStage, MonsterType } from '../../models/
 import { stageClass, stageGlyph } from '../../rules/stage.rules';
 import { GameStateService } from '../../services/game-state.service';
 import { GridNavDirective } from '../../directives/grid-nav.directive';
+import { StudioTextPipe } from '../../i18n/studio-text.pipe';
 
 type StatusFilter = 'All' | 'Unlocked' | 'Locked';
 type RequirementStatusView = ReturnType<GameStateService['getRequirementStatuses']>[number];
@@ -34,7 +35,7 @@ interface ChaseTarget {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-collection',
-  imports: [FormsModule, GridNavDirective],
+  imports: [FormsModule, GridNavDirective, StudioTextPipe],
   templateUrl: './collection.component.html',
   styleUrl: './collection.component.scss',
 })
